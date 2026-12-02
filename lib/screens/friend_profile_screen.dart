@@ -5,8 +5,8 @@ import '../data/friends_repository.dart';
 import '../models/game.dart';
 import '../state/friends_store.dart';
 import '../theme/app_theme.dart';
-import '../widgets/form_fields.dart';
 import '../widgets/game_card.dart';
+import '../widgets/profile_avatar.dart';
 import '../widgets/profile_header.dart';
 import 'friends_screen.dart';
 import 'game_list_screen.dart' show homeSections;
@@ -51,6 +51,8 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
             borderColor: profile.borderColor == null
                 ? null
                 : Color(profile.borderColor!),
+            borderItem: profile.borderItem,
+            frameItem: profile.frameItem,
           ),
           const SizedBox(height: 12),
           Text(
@@ -67,6 +69,10 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15, color: p.textMuted),
           ),
+          if (profile.badgeItem != null) ...[
+            const SizedBox(height: 10),
+            Center(child: ProfileBadge(itemId: profile.badgeItem)),
+          ],
           if (profile.bio.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
@@ -237,9 +243,10 @@ class _FriendGames extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text('${count(status)}',
-                          style:
-                              TextStyle(fontSize: 16, color: p.textMuted)),
+                      Text(
+                        '${count(status)}',
+                        style: TextStyle(fontSize: 16, color: p.textMuted),
+                      ),
                     ],
                   ),
                 ),

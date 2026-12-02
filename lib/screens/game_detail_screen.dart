@@ -104,7 +104,9 @@ class GameDetailScreen extends StatelessWidget {
                       ? Icons.star_rounded
                       : Icons.star_outline_rounded,
                   size: 28,
-                  color: (game.rating ?? 0) >= i ? AppColors.accent : p.border,
+                  color: (game.rating ?? 0) >= i
+                      ? AppPalette.of(context).accent
+                      : p.border,
                 ),
               const SizedBox(width: 8),
               Text(

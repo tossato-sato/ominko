@@ -11,6 +11,10 @@ class UserProfile {
     this.photoPath,
     this.bannerPath,
     this.borderColor,
+    this.borderItem,
+    this.accentItem,
+    this.badgeItem,
+    this.frameItem,
   });
 
   final String name;
@@ -25,6 +29,12 @@ class UserProfile {
 
   /// Cor da borda da foto (ARGB). Nulo = cor padrão do tema.
   final int? borderColor;
+
+  /// Personalizações equipadas (ids da loja). Nulo = nenhuma.
+  final String? borderItem;
+  final String? accentItem;
+  final String? badgeItem;
+  final String? frameItem;
 
   String get displayName => name.isNotEmpty ? name : 'Jogador';
 
@@ -58,6 +68,10 @@ class UserProfile {
       photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
       bannerPath: clearBanner ? null : (bannerPath ?? this.bannerPath),
       borderColor: clearBorderColor ? null : (borderColor ?? this.borderColor),
+      borderItem: borderItem,
+      accentItem: accentItem,
+      badgeItem: badgeItem,
+      frameItem: frameItem,
     );
   }
 

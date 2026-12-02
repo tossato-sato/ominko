@@ -177,14 +177,17 @@ class _LoginScreenState extends State<LoginScreen> {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: AppColors.accent.withValues(alpha: 0.12),
+                            color: AppPalette.of(context).accent
+                                .withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(
                               AppTheme.radius,
                             ),
                           ),
                           child: Text(
                             _error!,
-                            style: const TextStyle(color: AppColors.accent),
+                            style: TextStyle(
+                              color: AppPalette.of(context).accent,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -234,7 +237,9 @@ class _ModeToggle extends StatelessWidget {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: ShapeDecoration(
-              color: selected ? AppColors.accent : Colors.transparent,
+              color: selected
+                  ? AppPalette.of(context).accent
+                  : Colors.transparent,
               shape: const StadiumBorder(),
             ),
             child: Text(

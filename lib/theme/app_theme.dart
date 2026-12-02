@@ -27,6 +27,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.text,
     required this.textMuted,
     required this.border,
+    this.accent = AppColors.accent,
   });
 
   final Color background;
@@ -34,6 +35,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color text;
   final Color textMuted;
   final Color border;
+
+  /// Cor de destaque (padrão vermelho; pode ser trocada na loja).
+  final Color accent;
 
   static const light = AppPalette(
     background: Color(0xFFEDEDED),
@@ -61,12 +65,14 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? text,
     Color? textMuted,
     Color? border,
+    Color? accent,
   }) => AppPalette(
     background: background ?? this.background,
     surface: surface ?? this.surface,
     text: text ?? this.text,
     textMuted: textMuted ?? this.textMuted,
     border: border ?? this.border,
+    accent: accent ?? this.accent,
   );
 
   @override
@@ -78,6 +84,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       text: Color.lerp(text, other.text, t)!,
       textMuted: Color.lerp(textMuted, other.textMuted, t)!,
       border: Color.lerp(border, other.border, t)!,
+      accent: Color.lerp(accent, other.accent, t)!,
     );
   }
 }
@@ -87,16 +94,18 @@ class AppPalette extends ThemeExtension<AppPalette> {
 class AppTheme {
   static const radius = 16.0;
 
-  static ThemeData get light => _build(Brightness.light, AppPalette.light);
-  static ThemeData get dark => _build(Brightness.dark, AppPalette.dark);
+  static ThemeData light([Color accent = AppColors.accent]) =>
+      _build(Brightness.light, AppPalette.light.copyWith(accent: accent));
+  static ThemeData dark([Color accent = AppColors.accent]) =>
+      _build(Brightness.dark, AppPalette.dark.copyWith(accent: accent));
 
   static ThemeData _build(Brightness brightness, AppPalette p) {
     final scheme =
         ColorScheme.fromSeed(
-          seedColor: AppColors.accent,
+          seedColor: p.accent,
           brightness: brightness,
         ).copyWith(
-          primary: AppColors.accent,
+          primary: p.accent,
           onPrimary: Colors.white,
           surface: p.surface,
           onSurface: p.text,
@@ -156,10 +165,10 @@ class AppTheme {
           backgroundColor: p.surface,
         ),
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: AppColors.accent,
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: p.accent,
         foregroundColor: Colors.white,
-        shape: CircleBorder(),
+        shape: const CircleBorder(),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -173,7 +182,7 @@ class AppTheme {
         border: fieldBorder,
         enabledBorder: fieldBorder,
         focusedBorder: fieldBorder.copyWith(
-          borderSide: const BorderSide(color: AppColors.accent, width: 2),
+          borderSide: BorderSide(color: p.accent, width: 2),
         ),
       ),
       chipTheme: ChipThemeData(

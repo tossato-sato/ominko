@@ -4,12 +4,15 @@ import 'package:provider/provider.dart';
 import '../models/game.dart';
 import '../state/auth_store.dart';
 import '../state/game_store.dart';
+import '../state/points_store.dart';
 import '../state/profile_store.dart';
 import '../state/settings_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/form_fields.dart';
+import '../widgets/profile_avatar.dart';
 import '../widgets/profile_header.dart';
 import 'profile_edit_screen.dart';
+import 'shop_screen.dart';
 
 /// Tela de perfil: banner, foto, nome, estatísticas, informações e tema.
 class ProfileScreen extends StatelessWidget {
@@ -49,6 +52,8 @@ class ProfileScreen extends StatelessWidget {
             borderColor: profile.borderColor == null
                 ? null
                 : Color(profile.borderColor!),
+            borderItem: profile.borderItem,
+            frameItem: profile.frameItem,
           ),
           const SizedBox(height: 12),
           Text(
@@ -66,6 +71,10 @@ class ProfileScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, color: p.textMuted),
             ),
+          if (profile.badgeItem != null) ...[
+            const SizedBox(height: 10),
+            Center(child: ProfileBadge(itemId: profile.badgeItem)),
+          ],
           if (profile.bio.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
@@ -91,6 +100,14 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (context.watch<PointsStore>().available &&
+              context.watch<AuthStore>().isSignedIn) ...[
+            const SizedBox(height: 12),
+            PointsBalanceCard(
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const ShopScreen())),
+            ),
+          ],
           const SizedBox(height: 24),
           const FormSectionTitle('Favoritos'),
           Card(
@@ -176,11 +193,11 @@ class _AccountCard extends StatelessWidget {
           ),
           Divider(height: 1, indent: 56, color: p.border),
           ListTile(
-            leading: const Icon(Icons.logout, color: AppColors.accent),
-            title: const Text(
+            leading: Icon(Icons.logout, color: AppPalette.of(context).accent),
+            title: Text(
               'Sair da conta',
               style: TextStyle(
-                color: AppColors.accent,
+                color: AppPalette.of(context).accent,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -210,7 +227,9 @@ class _ThemeSelector extends StatelessWidget {
             duration: const Duration(milliseconds: 150),
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: ShapeDecoration(
-              color: selected ? AppColors.accent : Colors.transparent,
+              color: selected
+                  ? AppPalette.of(context).accent
+                  : Colors.transparent,
               shape: const StadiumBorder(),
             ),
             child: Row(

@@ -11,6 +11,7 @@ import '../data/supabase_profile_repository.dart';
 import '../state/auth_store.dart';
 import '../state/friends_store.dart';
 import '../state/game_store.dart';
+import '../state/points_store.dart';
 import '../state/profile_store.dart';
 import 'game_list_screen.dart';
 import 'login_screen.dart';
@@ -33,6 +34,7 @@ class _AuthGateState extends State<AuthGate> {
     final profiles = context.read<ProfileStore>();
     final games = context.read<GameStore>();
     final friends = context.read<FriendsStore>();
+    final points = context.read<PointsStore>();
     final userId = auth.user?.id ?? 'local';
     if (_loadedFor == userId || _preparing) return;
 
@@ -56,7 +58,11 @@ class _AuthGateState extends State<AuthGate> {
       }
       await profiles.load();
       // Pedidos de amizade (para o aviso na tela inicial). Sem bloquear.
-      if (auth.isSignedIn) friends.refresh();
+      if (auth.isSignedIn) {
+        friends.refresh();
+        // +10 pontos do dia (o servidor só dá uma vez por dia).
+        points.checkin();
+      }
       // Cada conta tem a sua lista de jogos, na nuvem com cópia no
       // aparelho (modo local: só a lista antiga do aparelho).
       await games.switchTo(
@@ -84,6 +90,7 @@ class _AuthGateState extends State<AuthGate> {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           context.read<ProfileStore>().reset();
           context.read<FriendsStore>().reset();
+          context.read<PointsStore>().reset();
         });
       }
       return const LoginScreen();

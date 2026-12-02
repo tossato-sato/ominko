@@ -68,14 +68,14 @@ class GameCard extends StatelessWidget {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.edit, color: AppColors.accent),
+                leading: Icon(Icons.edit, color: AppPalette.of(context).accent),
                 title: const Text('Editar'),
                 onTap: () => Navigator.pop(sheet, 'edit'),
               ),
               ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.delete_outline,
-                  color: AppColors.accent,
+                  color: AppPalette.of(context).accent,
                 ),
                 title: const Text('Excluir'),
                 onTap: () => Navigator.pop(sheet, 'delete'),
@@ -195,7 +195,7 @@ class _Stars extends StatelessWidget {
                 ? Icons.star_rounded
                 : Icons.star_outline_rounded,
             size: size,
-            color: (rating ?? 0) >= i ? AppColors.accent : muted,
+            color: (rating ?? 0) >= i ? AppPalette.of(context).accent : muted,
           ),
       ],
     );

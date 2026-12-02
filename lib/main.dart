@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'data/friends_repository.dart';
 import 'data/game_repository.dart';
+import 'data/points_repository.dart';
 import 'data/profile_repository.dart';
 import 'data/supabase_config.dart';
 import 'data/supabase_profile_repository.dart';
@@ -11,8 +12,10 @@ import 'screens/auth_gate.dart';
 import 'state/auth_store.dart';
 import 'state/friends_store.dart';
 import 'state/game_store.dart';
+import 'state/points_store.dart';
 import 'state/profile_store.dart';
 import 'state/settings_store.dart';
+import 'models/shop.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -22,6 +25,7 @@ Future<void> main() async {
   // Sem elas: modo local (tudo só no aparelho, sem login).
   final ProfileRepository profileRepo;
   FriendsRepository? friendsRepo;
+  PointsRepository? pointsRepo;
   if (SupabaseConfig.isConfigured) {
     await Supabase.initialize(
       url: SupabaseConfig.url,
@@ -29,6 +33,7 @@ Future<void> main() async {
     );
     profileRepo = SupabaseProfileRepository(Supabase.instance.client);
     friendsRepo = FriendsRepository(Supabase.instance.client);
+    pointsRepo = PointsRepository(Supabase.instance.client);
   } else {
     profileRepo = LocalProfileRepository();
   }
@@ -42,6 +47,7 @@ Future<void> main() async {
         // O perfil é carregado pelo AuthGate (depende de quem está logado).
         ChangeNotifierProvider(create: (_) => ProfileStore(profileRepo)),
         ChangeNotifierProvider(create: (_) => FriendsStore(friendsRepo)),
+        ChangeNotifierProvider(create: (_) => PointsStore(pointsRepo)),
         ChangeNotifierProvider(create: (_) => SettingsStore()..load()),
       ],
       child: const GameBacklogApp(),
@@ -54,11 +60,15 @@ class GameBacklogApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Cor de destaque comprada na loja (padrão: vermelho).
+    final accent =
+        ShopVisuals.accent(context.watch<ProfileStore>().profile.accentItem) ??
+        AppColors.accent;
     return MaterialApp(
       title: 'Ominko',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
+      theme: AppTheme.light(accent),
+      darkTheme: AppTheme.dark(accent),
       themeMode: context.watch<SettingsStore>().themeMode,
       // Português do Brasil em textos do sistema (copiar/colar, datas, etc.).
       locale: const Locale('pt', 'BR'),

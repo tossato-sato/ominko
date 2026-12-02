@@ -212,7 +212,7 @@ class _GameFormScreenState extends State<GameFormScreen> {
                 color: p.textMuted,
               ),
             if (_searchError != null)
-              _Hint(_searchError!, color: AppColors.accent),
+              _Hint(_searchError!, color: AppPalette.of(context).accent),
             if (_suggestions.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 18),
@@ -260,7 +260,7 @@ class _GameFormScreenState extends State<GameFormScreen> {
                           _PillChoice(
                             label: name,
                             selected: _platform.text == name,
-                            color: AppColors.accent,
+                            color: AppPalette.of(context).accent,
                             onTap: () => setState(() => _platform.text = name),
                           ),
                       ],
@@ -301,7 +301,7 @@ class _GameFormScreenState extends State<GameFormScreen> {
                               : Icons.star_outline_rounded,
                           size: 38,
                           color: (_rating ?? 0) >= i
-                              ? AppColors.accent
+                              ? AppPalette.of(context).accent
                               : p.border,
                         ),
                       ),

@@ -27,17 +27,24 @@ class SupabaseProfileRepository implements ProfileRepository {
         .eq('id', _uid)
         .maybeSingle();
     if (row == null) return const UserProfile();
-    return UserProfile(
-      nickname: row['username'] as String? ?? '',
-      name: row['name'] as String? ?? '',
-      bio: row['bio'] as String? ?? '',
-      favoritePlatform: row['favorite_platform'] as String? ?? '',
-      favoriteGenre: row['favorite_genre'] as String? ?? '',
-      borderColor: (row['border_color'] as num?)?.toInt(),
-      photoPath: row['avatar_url'] as String?,
-      bannerPath: row['banner_url'] as String?,
-    );
+    return profileFromRow(row);
   }
+
+  /// Converte uma linha da tabela `profiles` (meu perfil ou de outra pessoa).
+  static UserProfile profileFromRow(Map<String, dynamic> row) => UserProfile(
+    nickname: row['username'] as String? ?? '',
+    name: row['name'] as String? ?? '',
+    bio: row['bio'] as String? ?? '',
+    favoritePlatform: row['favorite_platform'] as String? ?? '',
+    favoriteGenre: row['favorite_genre'] as String? ?? '',
+    borderColor: (row['border_color'] as num?)?.toInt(),
+    photoPath: row['avatar_url'] as String?,
+    bannerPath: row['banner_url'] as String?,
+    borderItem: row['border_item'] as String?,
+    accentItem: row['accent_item'] as String?,
+    badgeItem: row['badge_item'] as String?,
+    frameItem: row['frame_item'] as String?,
+  );
 
   @override
   Future<void> save(UserProfile profile) async {

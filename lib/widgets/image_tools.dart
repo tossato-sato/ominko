@@ -81,7 +81,7 @@ Future<String?> cropImage(
         statusBarLight: !isDark,
         navBarLight: !isDark,
         backgroundColor: Colors.black,
-        activeControlsWidgetColor: AppColors.accent,
+        activeControlsWidgetColor: p.accent,
         cropStyle: isAvatar ? CropStyle.circle : CropStyle.rectangle,
         lockAspectRatio: true,
         hideBottomControls: false,

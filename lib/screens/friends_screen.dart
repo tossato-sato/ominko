@@ -220,6 +220,7 @@ class PersonTile extends StatelessWidget {
         borderColor: profile.borderColor == null
             ? null
             : Color(profile.borderColor!),
+        borderItem: profile.borderItem,
         size: 44,
       ),
       title: Text(

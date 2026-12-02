@@ -91,7 +91,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
       builder: (sheet) {
         Widget option(IconData icon, String text, VoidCallback onTap) =>
             ListTile(
-              leading: Icon(icon, color: AppColors.accent),
+              leading: Icon(icon, color: AppPalette.of(context).accent),
               title: Text(text),
               onTap: () {
                 Navigator.pop(sheet);
@@ -189,6 +189,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               photoPath: _photo.preview,
               bannerPath: _banner.preview,
               borderColor: _borderColor == null ? null : Color(_borderColor!),
+              borderItem: _original.borderItem,
+              frameItem: _original.frameItem,
               onTapAvatar: () => _showImageOptions(_photo, CropKind.avatar),
               onTapBanner: () => _showImageOptions(_banner, CropKind.banner),
             ),

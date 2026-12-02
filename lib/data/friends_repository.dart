@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/game.dart';
 import '../models/user_profile.dart';
+import 'supabase_profile_repository.dart';
 import 'supabase_game_repository.dart';
 
 /// Relação entre mim e outra pessoa.
@@ -57,16 +58,7 @@ class FriendsRepository {
   static PublicProfile _profileFromRow(Map<String, dynamic> row) =>
       PublicProfile(
         id: row['id'] as String,
-        profile: UserProfile(
-          nickname: row['username'] as String? ?? '',
-          name: row['name'] as String? ?? '',
-          bio: row['bio'] as String? ?? '',
-          favoritePlatform: row['favorite_platform'] as String? ?? '',
-          favoriteGenre: row['favorite_genre'] as String? ?? '',
-          borderColor: (row['border_color'] as num?)?.toInt(),
-          photoPath: row['avatar_url'] as String?,
-          bannerPath: row['banner_url'] as String?,
-        ),
+        profile: SupabaseProfileRepository.profileFromRow(row),
       );
 
   /// Busca pelo começo do @apelido (sem diferenciar maiúsculas).

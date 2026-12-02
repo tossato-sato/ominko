@@ -5,6 +5,7 @@ import '../models/game.dart';
 import '../state/auth_store.dart';
 import '../state/friends_store.dart';
 import '../state/game_store.dart';
+import '../state/points_store.dart';
 import '../state/profile_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_card.dart';
@@ -42,7 +43,7 @@ class GameListScreen extends StatelessWidget {
                 // Pedidos de amizade esperando resposta.
                 isLabelVisible: context.watch<FriendsStore>().pendingCount > 0,
                 label: Text('${context.watch<FriendsStore>().pendingCount}'),
-                backgroundColor: AppColors.accent,
+                backgroundColor: AppPalette.of(context).accent,
                 child: IconButton.filledTonal(
                   tooltip: 'Amigos',
                   icon: const Icon(Icons.people_alt_outlined),
@@ -55,15 +56,20 @@ class GameListScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: GestureDetector(
-              onTap: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const ProfileScreen())),
+              onTap: () {
+                // Atualiza o saldo (pontos ganhos com os jogos de hoje).
+                context.read<PointsStore>().refresh();
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                );
+              },
               child: ProfileAvatar(
                 initials: profile.initials,
                 photoPath: profile.photoPath,
                 borderColor: profile.borderColor == null
                     ? null
                     : Color(profile.borderColor!),
+                borderItem: profile.borderItem,
                 size: 40,
               ),
             ),

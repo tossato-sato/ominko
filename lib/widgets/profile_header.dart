@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/shop.dart';
 import '../theme/app_theme.dart';
 import 'image_source.dart';
 import 'profile_avatar.dart';
@@ -15,6 +16,8 @@ class ProfileHeader extends StatelessWidget {
     this.photoPath,
     this.bannerPath,
     this.borderColor,
+    this.borderItem,
+    this.frameItem,
     this.avatarSize = 128,
     this.onTapBanner,
     this.onTapAvatar,
@@ -24,6 +27,10 @@ class ProfileHeader extends StatelessWidget {
   final String? photoPath;
   final String? bannerPath;
   final Color? borderColor;
+
+  /// Personalizações da loja (borda da foto e moldura do banner).
+  final String? borderItem;
+  final String? frameItem;
   final double avatarSize;
   final VoidCallback? onTapBanner;
   final VoidCallback? onTapAvatar;
@@ -33,6 +40,8 @@ class ProfileHeader extends StatelessWidget {
     final banner = imageFromPath(bannerPath);
     final hasBanner = banner != null;
     final editable = onTapBanner != null || onTapAvatar != null;
+    final accent = AppPalette.of(context).accent;
+    final frame = ShopVisuals.frame(frameItem);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -43,21 +52,29 @@ class ProfileHeader extends StatelessWidget {
           padding: EdgeInsets.only(bottom: avatarSize / 2),
           child: GestureDetector(
             onTap: onTapBanner,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppTheme.radius),
-              child: AspectRatio(
-                aspectRatio: kBannerAspectRatio,
-                child: hasBanner
-                    ? Image(image: banner, fit: BoxFit.cover)
-                    : const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [AppColors.accent, Color(0xFFFF6A3D)],
+            child: _BannerFrame(
+              frameItem: frameItem,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(
+                  frame == null ? AppTheme.radius : AppTheme.radius - 4,
+                ),
+                child: AspectRatio(
+                  aspectRatio: kBannerAspectRatio,
+                  child: hasBanner
+                      ? Image(image: banner, fit: BoxFit.cover)
+                      : DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                accent,
+                                Color.lerp(accent, Colors.white, 0.35)!,
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
             ),
           ),
@@ -78,6 +95,7 @@ class ProfileHeader extends StatelessWidget {
                   initials: initials,
                   photoPath: photoPath,
                   borderColor: borderColor,
+                  borderItem: borderItem,
                   size: avatarSize,
                 ),
                 if (editable && onTapAvatar != null)
@@ -109,11 +127,42 @@ class _EditBadge extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(9),
       decoration: BoxDecoration(
-        color: AppColors.accent,
+        color: AppPalette.of(context).accent,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 3),
       ),
       child: Icon(icon, color: Colors.white, size: 18),
     ),
   );
+}
+
+/// Moldura especial em volta do banner (item da loja).
+class _BannerFrame extends StatelessWidget {
+  const _BannerFrame({required this.frameItem, required this.child});
+  final String? frameItem;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final frame = ShopVisuals.frame(frameItem);
+    if (frame == null) return child;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: frame.colors,
+        ),
+        boxShadow: frame.glow
+            ? [
+                for (final c in frame.colors)
+                  BoxShadow(color: c.withValues(alpha: 0.55), blurRadius: 14),
+              ]
+            : null,
+      ),
+      child: child,
+    );
+  }
 }
