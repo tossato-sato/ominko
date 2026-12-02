@@ -222,10 +222,16 @@ class _GameFormScreenState extends State<GameFormScreen> {
                     children: [
                       for (final s in _suggestions)
                         ListTile(
-                          leading:
-                              GameCover(url: s.imageUrl, width: 64, height: 40),
-                          title: Text(s.name,
-                              maxLines: 2, overflow: TextOverflow.ellipsis),
+                          leading: GameCover(
+                            url: s.imageUrl,
+                            width: 64,
+                            height: 40,
+                          ),
+                          title: Text(
+                            s.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           subtitle: s.year == null ? null : Text(s.year!),
                           onTap: () => _choose(s),
                         ),
@@ -240,8 +246,9 @@ class _GameFormScreenState extends State<GameFormScreen> {
                 children: [
                   TextFormField(
                     controller: _platform,
-                    decoration:
-                        const InputDecoration(hintText: 'Ex.: PC, PS5, Switch'),
+                    decoration: const InputDecoration(
+                      hintText: 'Ex.: PC, PS5, Switch',
+                    ),
                   ),
                   if (_platformOptions.isNotEmpty) ...[
                     const SizedBox(height: 10),
@@ -324,9 +331,9 @@ class _Hint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 4, top: 0, bottom: 14),
-        child: Text(text, style: TextStyle(fontSize: 12, color: color)),
-      );
+    padding: const EdgeInsets.only(left: 4, top: 0, bottom: 14),
+    child: Text(text, style: TextStyle(fontSize: 12, color: color)),
+  );
 }
 
 /// Pílula selecionável (plataformas e status).
@@ -372,18 +379,18 @@ class _RawgCredit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () => launchUrl(
-          Uri.parse('https://rawg.io'),
-          mode: LaunchMode.externalApplication,
-        ),
-        child: Text(
-          'via RAWG',
-          style: TextStyle(
-            fontSize: 12,
-            color: AppPalette.of(context).textMuted,
-            decoration: TextDecoration.underline,
-            decorationColor: AppPalette.of(context).textMuted,
-          ),
-        ),
-      );
+    onTap: () => launchUrl(
+      Uri.parse('https://rawg.io'),
+      mode: LaunchMode.externalApplication,
+    ),
+    child: Text(
+      'via RAWG',
+      style: TextStyle(
+        fontSize: 12,
+        color: AppPalette.of(context).textMuted,
+        decoration: TextDecoration.underline,
+        decorationColor: AppPalette.of(context).textMuted,
+      ),
+    ),
+  );
 }

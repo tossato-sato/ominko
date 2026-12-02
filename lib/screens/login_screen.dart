@@ -78,8 +78,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Image.asset('assets/branding/ominko_bird.png',
-                          height: 88),
+                      Image.asset(
+                        'assets/branding/ominko_bird.png',
+                        height: 88,
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         'Ominko',
@@ -104,9 +106,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         onChanged: _busy
                             ? null
                             : (v) => setState(() {
-                                  _creating = v;
-                                  _error = null;
-                                }),
+                                _creating = v;
+                                _error = null;
+                              }),
                       ),
                       const SizedBox(height: 24),
                       if (_creating) ...[
@@ -142,8 +144,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         textInputAction: TextInputAction.next,
                         validator: (v) =>
                             (v == null || !v.contains('@') || !v.contains('.'))
-                                ? 'Informe um e-mail válido'
-                                : null,
+                            ? 'Informe um e-mail válido'
+                            : null,
                       ),
                       LabeledTextField(
                         label: 'Senha',
@@ -176,8 +178,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
                             color: AppColors.accent.withValues(alpha: 0.12),
-                            borderRadius:
-                                BorderRadius.circular(AppTheme.radius),
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radius,
+                            ),
                           ),
                           child: Text(
                             _error!,
@@ -194,7 +197,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.white),
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
                               )
                             : Text(_creating ? 'Criar conta' : 'Entrar'),
                       ),

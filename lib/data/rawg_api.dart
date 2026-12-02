@@ -24,20 +24,21 @@ class GameSuggestion {
   /// Quantas pessoas adicionaram o jogo na RAWG (campo "added").
   final int popularity;
 
-  String? get year =>
-      released != null && released!.length >= 4 ? released!.substring(0, 4) : null;
+  String? get year => released != null && released!.length >= 4
+      ? released!.substring(0, 4)
+      : null;
 
   factory GameSuggestion.fromJson(Map<String, dynamic> json) => GameSuggestion(
-        id: json['id'] as int,
-        name: json['name'] as String,
-        released: json['released'] as String?,
-        imageUrl: json['background_image'] as String?,
-        popularity: json['added'] as int? ?? 0,
-        platforms: [
-          for (final p in (json['platforms'] as List<dynamic>? ?? const []))
-            (p as Map<String, dynamic>)['platform']['name'] as String,
-        ],
-      );
+    id: json['id'] as int,
+    name: json['name'] as String,
+    released: json['released'] as String?,
+    imageUrl: json['background_image'] as String?,
+    popularity: json['added'] as int? ?? 0,
+    platforms: [
+      for (final p in (json['platforms'] as List<dynamic>? ?? const []))
+        (p as Map<String, dynamic>)['platform']['name'] as String,
+    ],
+  );
 }
 
 /// Ordena sugestões: primeiro as que contêm mais palavras da busca
@@ -50,11 +51,12 @@ List<GameSuggestion> rankSuggestions(
   Iterable<GameSuggestion> results, {
   int limit = 8,
 }) {
-  List<String> words(String s) => normalizeForSearch(s)
-      .replaceAll(RegExp(r'[^a-z0-9 ]'), ' ')
-      .split(' ')
-      .where((w) => w.isNotEmpty)
-      .toList();
+  List<String> words(String s) =>
+      normalizeForSearch(s)
+          .replaceAll(RegExp(r'[^a-z0-9 ]'), ' ')
+          .split(' ')
+          .where((w) => w.isNotEmpty)
+          .toList();
 
   final queryWords = words(query);
   int matches(GameSuggestion g) {
@@ -70,9 +72,8 @@ List<GameSuggestion> rankSuggestions(
     unique.putIfAbsent(g.id, () => g);
   }
 
-  final scored = [
-    for (final g in unique.values) (game: g, score: matches(g)),
-  ]..sort((a, b) {
+  final scored = [for (final g in unique.values) (game: g, score: matches(g))]
+    ..sort((a, b) {
       final byScore = b.score.compareTo(a.score);
       if (byScore != 0) return byScore;
       return b.game.popularity.compareTo(a.game.popularity);
@@ -108,7 +109,10 @@ class RawgApi {
     return rankSuggestions(query, results.expand((r) => r), limit: limit);
   }
 
-  Future<List<GameSuggestion>> _fetch(String term, {required bool popular}) async {
+  Future<List<GameSuggestion>> _fetch(
+    String term, {
+    required bool popular,
+  }) async {
     final uri = Uri.https('api.rawg.io', '/api/games', {
       'key': apiKey,
       'search': term,

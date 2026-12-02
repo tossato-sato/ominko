@@ -2,12 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'data/friends_repository.dart';
 import 'data/game_repository.dart';
 import 'data/profile_repository.dart';
 import 'data/supabase_config.dart';
 import 'data/supabase_profile_repository.dart';
 import 'screens/auth_gate.dart';
 import 'state/auth_store.dart';
+import 'state/friends_store.dart';
 import 'state/game_store.dart';
 import 'state/profile_store.dart';
 import 'state/settings_store.dart';
@@ -19,12 +21,14 @@ Future<void> main() async {
   // Com as chaves do Supabase: conta + perfil na nuvem.
   // Sem elas: modo local (tudo só no aparelho, sem login).
   final ProfileRepository profileRepo;
+  FriendsRepository? friendsRepo;
   if (SupabaseConfig.isConfigured) {
     await Supabase.initialize(
       url: SupabaseConfig.url,
       publishableKey: SupabaseConfig.publishableKey,
     );
     profileRepo = SupabaseProfileRepository(Supabase.instance.client);
+    friendsRepo = FriendsRepository(Supabase.instance.client);
   } else {
     profileRepo = LocalProfileRepository();
   }
@@ -37,6 +41,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => GameStore(LocalGameRepository())),
         // O perfil é carregado pelo AuthGate (depende de quem está logado).
         ChangeNotifierProvider(create: (_) => ProfileStore(profileRepo)),
+        ChangeNotifierProvider(create: (_) => FriendsStore(friendsRepo)),
         ChangeNotifierProvider(create: (_) => SettingsStore()..load()),
       ],
       child: const GameBacklogApp(),

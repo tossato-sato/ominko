@@ -19,7 +19,7 @@ import 'game_repository.dart';
 ///   aparelho entram como pendentes (sobem para a nuvem).
 class SupabaseGameRepository extends GameRepository {
   SupabaseGameRepository(this._client, {required this.userId})
-      : _local = LocalGameRepository(userId: userId);
+    : _local = LocalGameRepository(userId: userId);
 
   final SupabaseClient _client;
   final String userId;
@@ -101,10 +101,9 @@ class SupabaseGameRepository extends GameRepository {
     final games = await _local.loadAll();
     final toSend = games.where((g) => p.upserts.contains(g.id)).toList();
     if (toSend.isNotEmpty) {
-      await _client.from('games').upsert(
-            toSend.map(_toRow).toList(),
-            onConflict: 'user_id,id',
-          );
+      await _client
+          .from('games')
+          .upsert(toSend.map(_toRow).toList(), onConflict: 'user_id,id');
     }
     if (p.deletes.isNotEmpty) {
       await _client
@@ -140,7 +139,7 @@ class SupabaseGameRepository extends GameRepository {
         .select()
         .eq('user_id', userId)
         .order('created_at', ascending: false);
-    final remote = rows.map(_fromRow).toList();
+    final remote = rows.map(gameFromRow).toList();
 
     // O que ainda está pendente no aparelho vence a versão da nuvem.
     final p = await _pending();
@@ -148,7 +147,8 @@ class SupabaseGameRepository extends GameRepository {
     final merged = [
       ...local.where((g) => p.upserts.contains(g.id)),
       ...remote.where(
-          (g) => !p.upserts.contains(g.id) && !p.deletes.contains(g.id)),
+        (g) => !p.upserts.contains(g.id) && !p.deletes.contains(g.id),
+      ),
     ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     await _local.saveAll(merged);
@@ -158,28 +158,27 @@ class SupabaseGameRepository extends GameRepository {
   // ---------- conversão ----------
 
   Map<String, dynamic> _toRow(Game g) => {
-        'user_id': userId,
-        'id': g.id,
-        'title': g.title,
-        'platform': g.platform,
-        'status': g.status.name,
-        'rating': g.rating,
-        'notes': g.notes,
-        'cover_url': g.coverUrl,
-        'rawg_id': g.rawgId,
-        'created_at': g.createdAt.toUtc().toIso8601String(),
-      };
+    'user_id': userId,
+    'id': g.id,
+    'title': g.title,
+    'platform': g.platform,
+    'status': g.status.name,
+    'rating': g.rating,
+    'notes': g.notes,
+    'cover_url': g.coverUrl,
+    'rawg_id': g.rawgId,
+    'created_at': g.createdAt.toUtc().toIso8601String(),
+  };
 
-  static Game _fromRow(Map<String, dynamic> r) => Game(
-        id: r['id'] as String,
-        title: r['title'] as String,
-        platform: r['platform'] as String? ?? '',
-        status:
-            GameStatus.values.asNameMap()[r['status']] ?? GameStatus.backlog,
-        rating: r['rating'] as int?,
-        notes: r['notes'] as String? ?? '',
-        coverUrl: r['cover_url'] as String?,
-        rawgId: r['rawg_id'] as int?,
-        createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
-      );
+  static Game gameFromRow(Map<String, dynamic> r) => Game(
+    id: r['id'] as String,
+    title: r['title'] as String,
+    platform: r['platform'] as String? ?? '',
+    status: GameStatus.values.asNameMap()[r['status']] ?? GameStatus.backlog,
+    rating: r['rating'] as int?,
+    notes: r['notes'] as String? ?? '',
+    coverUrl: r['cover_url'] as String?,
+    rawgId: r['rawg_id'] as int?,
+    createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
+  );
 }

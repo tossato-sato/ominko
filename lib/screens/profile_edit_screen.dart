@@ -31,8 +31,8 @@ class _ImageDraft {
   ImageChange get change => newPath != null
       ? ImageChange.replace(newPath!)
       : removed
-          ? const ImageChange.remove()
-          : const ImageChange.keep();
+      ? const ImageChange.remove()
+      : const ImageChange.keep();
 
   void set(String path) {
     newPath = path;
@@ -51,8 +51,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   late final _name = TextEditingController(text: _original.name);
   late final _nickname = TextEditingController(text: _original.nickname);
   late final _bio = TextEditingController(text: _original.bio);
-  late final _platform =
-      TextEditingController(text: _original.favoritePlatform);
+  late final _platform = TextEditingController(
+    text: _original.favoritePlatform,
+  );
   late final _genre = TextEditingController(text: _original.favoriteGenre);
 
   late final _photo = _ImageDraft(_original.photoPath);
@@ -68,7 +69,10 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     super.dispose();
   }
 
-  Future<void> _run(Future<String?> Function() action, _ImageDraft draft) async {
+  Future<void> _run(
+    Future<String?> Function() action,
+    _ImageDraft draft,
+  ) async {
     try {
       final path = await action();
       if (path != null && mounted) setState(() => draft.set(path));
@@ -102,15 +106,19 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 option(Icons.photo_library, 'Escolher da galeria', () {
-                  _run(() => pickAndCrop(context, ImageSource.gallery, kind),
-                      draft);
+                  _run(
+                    () => pickAndCrop(context, ImageSource.gallery, kind),
+                    draft,
+                  );
                 }),
                 option(Icons.folder_open, 'Procurar nos arquivos', () {
                   _run(() => pickFileAndCrop(context, kind), draft);
                 }),
                 option(Icons.photo_camera, 'Tirar foto', () {
-                  _run(() => pickAndCrop(context, ImageSource.camera, kind),
-                      draft);
+                  _run(
+                    () => pickAndCrop(context, ImageSource.camera, kind),
+                    draft,
+                  );
                 }),
                 if (draft.preview != null) ...[
                   option(Icons.crop, 'Ajustar enquadramento', () {
@@ -135,18 +143,18 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
     setState(() => _saving = true);
     try {
       await context.read<ProfileStore>().save(
-            _original.copyWith(
-              name: _name.text.trim(),
-              nickname: cleanUsername(_nickname.text),
-              bio: _bio.text.trim(),
-              favoritePlatform: _platform.text.trim(),
-              favoriteGenre: _genre.text.trim(),
-              borderColor: _borderColor,
-              clearBorderColor: _borderColor == null,
-            ),
-            photo: _photo.change,
-            banner: _banner.change,
-          );
+        _original.copyWith(
+          name: _name.text.trim(),
+          nickname: cleanUsername(_nickname.text),
+          bio: _bio.text.trim(),
+          favoritePlatform: _platform.text.trim(),
+          favoriteGenre: _genre.text.trim(),
+          borderColor: _borderColor,
+          clearBorderColor: _borderColor == null,
+        ),
+        photo: _photo.change,
+        banner: _banner.change,
+      );
       if (mounted) Navigator.of(context).pop();
     } on UsernameTakenException {
       _showError('Esse @apelido já está em uso. Escolha outro.');
@@ -249,7 +257,9 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.white),
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Text('Salvar'),
                   ),
@@ -324,4 +334,3 @@ class _BorderColorPicker extends StatelessWidget {
     );
   }
 }
-

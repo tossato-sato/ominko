@@ -57,30 +57,29 @@ class UserProfile {
       favoriteGenre: favoriteGenre ?? this.favoriteGenre,
       photoPath: clearPhoto ? null : (photoPath ?? this.photoPath),
       bannerPath: clearBanner ? null : (bannerPath ?? this.bannerPath),
-      borderColor:
-          clearBorderColor ? null : (borderColor ?? this.borderColor),
+      borderColor: clearBorderColor ? null : (borderColor ?? this.borderColor),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'name': name,
-        'nickname': nickname,
-        'bio': bio,
-        'favoritePlatform': favoritePlatform,
-        'favoriteGenre': favoriteGenre,
-        'photoPath': photoPath,
-        'bannerPath': bannerPath,
-        'borderColor': borderColor,
-      };
+    'name': name,
+    'nickname': nickname,
+    'bio': bio,
+    'favoritePlatform': favoritePlatform,
+    'favoriteGenre': favoriteGenre,
+    'photoPath': photoPath,
+    'bannerPath': bannerPath,
+    'borderColor': borderColor,
+  };
 
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
-        name: json['name'] as String? ?? '',
-        nickname: json['nickname'] as String? ?? '',
-        bio: json['bio'] as String? ?? '',
-        favoritePlatform: json['favoritePlatform'] as String? ?? '',
-        favoriteGenre: json['favoriteGenre'] as String? ?? '',
-        photoPath: json['photoPath'] as String?,
-        bannerPath: json['bannerPath'] as String?,
-        borderColor: json['borderColor'] as int?,
-      );
+    name: json['name'] as String? ?? '',
+    nickname: json['nickname'] as String? ?? '',
+    bio: json['bio'] as String? ?? '',
+    favoritePlatform: json['favoritePlatform'] as String? ?? '',
+    favoriteGenre: json['favoriteGenre'] as String? ?? '',
+    photoPath: json['photoPath'] as String?,
+    bannerPath: json['bannerPath'] as String?,
+    borderColor: json['borderColor'] as int?,
+  );
 }

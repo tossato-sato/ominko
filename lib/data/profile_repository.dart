@@ -44,7 +44,10 @@ class LocalProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<String> storePhoto(String sourcePath, {String prefix = 'avatar'}) async {
+  Future<String> storePhoto(
+    String sourcePath, {
+    String prefix = 'avatar',
+  }) async {
     final dir = await getApplicationDocumentsDirectory();
     final ext = sourcePath.contains('.') ? sourcePath.split('.').last : 'jpg';
     // Nome único para evitar que a imagem antiga fique em cache.

@@ -9,6 +9,7 @@ import '../data/profile_repository.dart';
 import '../data/supabase_game_repository.dart';
 import '../data/supabase_profile_repository.dart';
 import '../state/auth_store.dart';
+import '../state/friends_store.dart';
 import '../state/game_store.dart';
 import '../state/profile_store.dart';
 import 'game_list_screen.dart';
@@ -31,6 +32,7 @@ class _AuthGateState extends State<AuthGate> {
   Future<void> _prepare(AuthStore auth) async {
     final profiles = context.read<ProfileStore>();
     final games = context.read<GameStore>();
+    final friends = context.read<FriendsStore>();
     final userId = auth.user?.id ?? 'local';
     if (_loadedFor == userId || _preparing) return;
 
@@ -53,6 +55,8 @@ class _AuthGateState extends State<AuthGate> {
         }
       }
       await profiles.load();
+      // Pedidos de amizade (para o aviso na tela inicial). Sem bloquear.
+      if (auth.isSignedIn) friends.refresh();
       // Cada conta tem a sua lista de jogos, na nuvem com cópia no
       // aparelho (modo local: só a lista antiga do aparelho).
       await games.switchTo(
@@ -77,9 +81,10 @@ class _AuthGateState extends State<AuthGate> {
       // Saiu da conta: limpa o perfil para o próximo login.
       if (_loadedFor != null) {
         _loadedFor = null;
-        WidgetsBinding.instance.addPostFrameCallback(
-          (_) => context.read<ProfileStore>().reset(),
-        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          context.read<ProfileStore>().reset();
+          context.read<FriendsStore>().reset();
+        });
       }
       return const LoginScreen();
     }

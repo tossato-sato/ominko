@@ -85,7 +85,9 @@ class ProfileHeader extends StatelessWidget {
                     right: 0,
                     bottom: 0,
                     child: _EditBadge(
-                        icon: Icons.photo_camera, onTap: onTapAvatar!),
+                      icon: Icons.photo_camera,
+                      onTap: onTapAvatar!,
+                    ),
                   ),
               ],
             ),
@@ -103,15 +105,15 @@ class _EditBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(9),
-          decoration: BoxDecoration(
-            color: AppColors.accent,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 3),
-          ),
-          child: Icon(icon, color: Colors.white, size: 18),
-        ),
-      );
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.all(9),
+      decoration: BoxDecoration(
+        color: AppColors.accent,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+      ),
+      child: Icon(icon, color: Colors.white, size: 18),
+    ),
+  );
 }

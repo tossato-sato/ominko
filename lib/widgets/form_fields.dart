@@ -9,17 +9,17 @@ class FormSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 12),
-        child: Text(
-          text.toUpperCase(),
-          style: TextStyle(
-            fontSize: 12,
-            letterSpacing: 1.2,
-            fontWeight: FontWeight.w700,
-            color: AppPalette.of(context).textMuted,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(top: 8, bottom: 12),
+    child: Text(
+      text.toUpperCase(),
+      style: TextStyle(
+        fontSize: 12,
+        letterSpacing: 1.2,
+        fontWeight: FontWeight.w700,
+        color: AppPalette.of(context).textMuted,
+      ),
+    ),
+  );
 }
 
 /// Campo com o título fixo acima (em vez da etiqueta flutuante).
@@ -39,32 +39,32 @@ class LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppPalette.of(context).text,
-                      ),
-                    ),
+    padding: const EdgeInsets.only(bottom: 18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppPalette.of(context).text,
                   ),
-                  ?trailing,
-                ],
+                ),
               ),
-            ),
-            child,
-          ],
+              ?trailing,
+            ],
+          ),
         ),
-      );
+        child,
+      ],
+    ),
+  );
 }
 
 /// TextFormField já com o título acima.
@@ -102,24 +102,24 @@ class LabeledTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LabeledField(
-        label: label,
-        child: TextFormField(
-          controller: controller,
-          maxLines: obscure ? 1 : maxLines,
-          obscureText: obscure,
-          autocorrect: !obscure,
-          enableSuggestions: !obscure,
-          keyboardType: keyboardType,
-          autofillHints: autofillHints,
-          textInputAction: textInputAction,
-          validator: validator,
-          onChanged: onChanged,
-          textCapitalization: capitalization,
-          decoration: InputDecoration(
-            hintText: hint,
-            prefixText: prefix,
-            suffixIcon: suffixIcon,
-          ),
-        ),
-      );
+    label: label,
+    child: TextFormField(
+      controller: controller,
+      maxLines: obscure ? 1 : maxLines,
+      obscureText: obscure,
+      autocorrect: !obscure,
+      enableSuggestions: !obscure,
+      keyboardType: keyboardType,
+      autofillHints: autofillHints,
+      textInputAction: textInputAction,
+      validator: validator,
+      onChanged: onChanged,
+      textCapitalization: capitalization,
+      decoration: InputDecoration(
+        hintText: hint,
+        prefixText: prefix,
+        suffixIcon: suffixIcon,
+      ),
+    ),
+  );
 }

@@ -45,8 +45,9 @@ Future<String> _downloadToTemp(String url) async {
     throw Exception('Não foi possível baixar a imagem (${res.statusCode}).');
   }
   final dir = await getTemporaryDirectory();
-  final file =
-      File('${dir.path}/edit_${DateTime.now().millisecondsSinceEpoch}.jpg');
+  final file = File(
+    '${dir.path}/edit_${DateTime.now().millisecondsSinceEpoch}.jpg',
+  );
   await file.writeAsBytes(res.bodyBytes);
   return file.path;
 }

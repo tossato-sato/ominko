@@ -5,13 +5,9 @@ import '../models/user_profile.dart';
 
 /// O que fazer com uma imagem do perfil ao salvar.
 class ImageChange {
-  const ImageChange.keep()
-      : newPath = null,
-        remove = false;
+  const ImageChange.keep() : newPath = null, remove = false;
   const ImageChange.replace(String this.newPath) : remove = false;
-  const ImageChange.remove()
-      : newPath = null,
-        remove = true;
+  const ImageChange.remove() : newPath = null, remove = true;
 
   /// Arquivo recém-escolhido (temporário).
   final String? newPath;
@@ -89,7 +85,11 @@ class ProfileStore extends ChangeNotifier {
   }
 
   /// Caminho/URL final da imagem depois da mudança pedida.
-  Future<String?> _resolve(String? old, ImageChange change, String prefix) async {
+  Future<String?> _resolve(
+    String? old,
+    ImageChange change,
+    String prefix,
+  ) async {
     if (change.newPath != null) {
       return _repo.storePhoto(change.newPath!, prefix: prefix);
     }

@@ -47,7 +47,9 @@ class LocalGameRepository extends GameRepository {
   Future<void> saveAll(List<Game> games) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-        _key, jsonEncode(games.map((g) => g.toJson()).toList()));
+      _key,
+      jsonEncode(games.map((g) => g.toJson()).toList()),
+    );
   }
 
   @override

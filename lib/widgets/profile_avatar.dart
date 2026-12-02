@@ -36,9 +36,15 @@ class ProfileAvatar extends StatelessWidget {
           width: size * 0.05,
         ),
         boxShadow: const [
-          BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4)),
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
         ],
-        image: hasPhoto ? DecorationImage(image: image, fit: BoxFit.cover) : null,
+        image: hasPhoto
+            ? DecorationImage(image: image, fit: BoxFit.cover)
+            : null,
       ),
       alignment: Alignment.center,
       child: hasPhoto

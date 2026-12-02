@@ -34,7 +34,11 @@ class ProfileMigration {
     String pick(String cloudValue, String localValue) =>
         cloudValue.isNotEmpty ? cloudValue : localValue;
 
-    Future<String?> upload(String? cloudUrl, String? localPath, String prefix) async {
+    Future<String?> upload(
+      String? cloudUrl,
+      String? localPath,
+      String prefix,
+    ) async {
       if (cloudUrl != null) return cloudUrl;
       if (localPath == null || !File(localPath).existsSync()) return null;
       return remote.storePhoto(localPath, prefix: prefix);

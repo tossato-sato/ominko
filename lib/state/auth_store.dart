@@ -23,35 +23,35 @@ class AuthStore extends ChangeNotifier {
   bool get isSignedIn => user != null;
 
   Future<void> signIn({required String email, required String password}) =>
-      _guard(() => _auth.signInWithPassword(
-            email: email.trim(),
-            password: password,
-          ));
+      _guard(
+        () => _auth.signInWithPassword(email: email.trim(), password: password),
+      );
 
   Future<void> signUp({
     required String name,
     required String username,
     required String email,
     required String password,
-  }) =>
-      _guard(() async {
-        final handle = cleanUsername(username);
-        final free = await Supabase.instance.client
-            .rpc('username_available', params: {'candidate': handle});
-        if (free != true) throw const AuthFailure('Esse @apelido já está em uso.');
+  }) => _guard(() async {
+    final handle = cleanUsername(username);
+    final free = await Supabase.instance.client.rpc(
+      'username_available',
+      params: {'candidate': handle},
+    );
+    if (free != true) throw const AuthFailure('Esse @apelido já está em uso.');
 
-        final res = await _auth.signUp(
-          email: email.trim(),
-          password: password,
-          // O banco usa isso para criar o perfil (ver schema.sql).
-          data: {'name': name.trim(), 'username': handle},
-        );
-        if (res.session == null) {
-          throw const AuthFailure(
-            'Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre.',
-          );
-        }
-      });
+    final res = await _auth.signUp(
+      email: email.trim(),
+      password: password,
+      // O banco usa isso para criar o perfil (ver schema.sql).
+      data: {'name': name.trim(), 'username': handle},
+    );
+    if (res.session == null) {
+      throw const AuthFailure(
+        'Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre.',
+      );
+    }
+  });
 
   Future<void> signOut() => _auth.signOut();
 
@@ -65,7 +65,8 @@ class AuthStore extends ChangeNotifier {
       throw AuthFailure(_translate(e));
     } catch (_) {
       throw const AuthFailure(
-          'Não foi possível conectar. Verifique sua internet.');
+        'Não foi possível conectar. Verifique sua internet.',
+      );
     }
   }
 

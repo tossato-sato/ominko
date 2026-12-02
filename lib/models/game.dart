@@ -58,26 +58,26 @@ class Game {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'platform': platform,
-        'status': status.name,
-        'rating': rating,
-        'notes': notes,
-        'coverUrl': coverUrl,
-        'rawgId': rawgId,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'platform': platform,
+    'status': status.name,
+    'rating': rating,
+    'notes': notes,
+    'coverUrl': coverUrl,
+    'rawgId': rawgId,
+    'createdAt': createdAt.toIso8601String(),
+  };
 
   factory Game.fromJson(Map<String, dynamic> json) => Game(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        platform: json['platform'] as String? ?? '',
-        status: GameStatus.values.byName(json['status'] as String),
-        rating: json['rating'] as int?,
-        notes: json['notes'] as String? ?? '',
-        coverUrl: json['coverUrl'] as String?,
-        rawgId: json['rawgId'] as int?,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      );
+    id: json['id'] as String,
+    title: json['title'] as String,
+    platform: json['platform'] as String? ?? '',
+    status: GameStatus.values.byName(json['status'] as String),
+    rating: json['rating'] as int?,
+    notes: json['notes'] as String? ?? '',
+    coverUrl: json['coverUrl'] as String?,
+    rawgId: json['rawgId'] as int?,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+  );
 }

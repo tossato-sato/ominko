@@ -21,8 +21,11 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   @override
   Future<UserProfile> load() async {
-    final row =
-        await _client.from('profiles').select().eq('id', _uid).maybeSingle();
+    final row = await _client
+        .from('profiles')
+        .select()
+        .eq('id', _uid)
+        .maybeSingle();
     if (row == null) return const UserProfile();
     return UserProfile(
       nickname: row['username'] as String? ?? '',
@@ -39,16 +42,19 @@ class SupabaseProfileRepository implements ProfileRepository {
   @override
   Future<void> save(UserProfile profile) async {
     try {
-      await _client.from('profiles').update({
-        'username': profile.nickname,
-        'name': profile.name,
-        'bio': profile.bio,
-        'favorite_platform': profile.favoritePlatform,
-        'favorite_genre': profile.favoriteGenre,
-        'border_color': profile.borderColor,
-        'avatar_url': profile.photoPath,
-        'banner_url': profile.bannerPath,
-      }).eq('id', _uid);
+      await _client
+          .from('profiles')
+          .update({
+            'username': profile.nickname,
+            'name': profile.name,
+            'bio': profile.bio,
+            'favorite_platform': profile.favoritePlatform,
+            'favorite_genre': profile.favoriteGenre,
+            'border_color': profile.borderColor,
+            'avatar_url': profile.photoPath,
+            'banner_url': profile.bannerPath,
+          })
+          .eq('id', _uid);
     } on PostgrestException catch (e) {
       // 23505 = valor repetido em coluna única (o @apelido).
       if (e.code == '23505') throw const UsernameTakenException();
@@ -57,12 +63,16 @@ class SupabaseProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<String> storePhoto(String sourcePath, {String prefix = 'avatar'}) async {
+  Future<String> storePhoto(
+    String sourcePath, {
+    String prefix = 'avatar',
+  }) async {
     final ext = sourcePath.contains('.')
         ? sourcePath.split('.').last.toLowerCase()
         : 'jpg';
     // Nome único: evita que o celular mostre a imagem antiga do cache.
-    final path = '$_uid/${prefix}_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    final path =
+        '$_uid/${prefix}_${DateTime.now().millisecondsSinceEpoch}.$ext';
     await _client.storage.from(_bucket).upload(path, File(sourcePath));
     return _client.storage.from(_bucket).getPublicUrl(path);
   }

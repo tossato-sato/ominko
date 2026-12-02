@@ -134,7 +134,8 @@ class _AccountCard extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         title: const Text('Sair da conta?'),
         content: const Text(
-            'Seu perfil continua salvo na nuvem. É só entrar de novo.'),
+          'Seu perfil continua salvo na nuvem. É só entrar de novo.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
@@ -164,17 +165,25 @@ class _AccountCard extends StatelessWidget {
         children: [
           ListTile(
             leading: Icon(Icons.mail_outline, color: p.textMuted),
-            title: Text('E-mail',
-                style: TextStyle(fontSize: 13, color: p.textMuted)),
-            subtitle:
-                Text(email, style: TextStyle(fontSize: 16, color: p.text)),
+            title: Text(
+              'E-mail',
+              style: TextStyle(fontSize: 13, color: p.textMuted),
+            ),
+            subtitle: Text(
+              email,
+              style: TextStyle(fontSize: 16, color: p.text),
+            ),
           ),
           Divider(height: 1, indent: 56, color: p.border),
           ListTile(
             leading: const Icon(Icons.logout, color: AppColors.accent),
-            title: const Text('Sair da conta',
-                style: TextStyle(
-                    color: AppColors.accent, fontWeight: FontWeight.w600)),
+            title: const Text(
+              'Sair da conta',
+              style: TextStyle(
+                color: AppColors.accent,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             onTap: () => _confirmSignOut(context),
           ),
         ],
@@ -207,8 +216,11 @@ class _ThemeSelector extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon,
-                    size: 18, color: selected ? Colors.white : p.textMuted),
+                Icon(
+                  icon,
+                  size: 18,
+                  color: selected ? Colors.white : p.textMuted,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   label,
@@ -269,7 +281,11 @@ class _Stat extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
   final IconData icon;
   final String label;
   final String value;

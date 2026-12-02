@@ -10,10 +10,17 @@ import 'game_form_screen.dart';
 
 /// Visualização de um jogo (somente leitura). O lápis no canto abre a edição.
 class GameDetailScreen extends StatelessWidget {
-  const GameDetailScreen({super.key, required this.gameId});
+  const GameDetailScreen({super.key, required String this.gameId})
+    : fixedGame = null;
+
+  /// Jogo de outra pessoa: mostra [game] como está, sem o lápis de editar.
+  const GameDetailScreen.readOnly({super.key, required Game game})
+    : fixedGame = game,
+      gameId = null;
 
   /// Guarda só o id para sempre mostrar a versão mais recente após editar.
-  final String gameId;
+  final String? gameId;
+  final Game? fixedGame;
 
   Future<void> _edit(BuildContext context, Game game) async {
     final result = await Navigator.of(context).push<String>(
@@ -28,37 +35,43 @@ class GameDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
-    final game = context
-        .watch<GameStore>()
-        .allGames
-        .where((g) => g.id == gameId)
-        .firstOrNull;
+    final game =
+        fixedGame ??
+        context
+            .watch<GameStore>()
+            .allGames
+            .where((g) => g.id == gameId)
+            .firstOrNull;
 
     if (game == null) {
       return Scaffold(
         appBar: AppBar(),
         body: Center(
-          child: Text('Jogo não encontrado.',
-              style: TextStyle(color: p.textMuted)),
+          child: Text(
+            'Jogo não encontrado.',
+            style: TextStyle(color: p.textMuted),
+          ),
         ),
       );
     }
 
     final added = game.createdAt;
-    final addedText = '${added.day.toString().padLeft(2, '0')}/'
+    final addedText =
+        '${added.day.toString().padLeft(2, '0')}/'
         '${added.month.toString().padLeft(2, '0')}/${added.year}';
 
     return Scaffold(
       appBar: AppBar(
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: IconButton.filledTonal(
-              tooltip: 'Editar',
-              icon: const Icon(Icons.edit),
-              onPressed: () => _edit(context, game),
+          if (fixedGame == null)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: IconButton.filledTonal(
+                tooltip: 'Editar',
+                icon: const Icon(Icons.edit),
+                onPressed: () => _edit(context, game),
+              ),
             ),
-          ),
         ],
       ),
       body: ListView(
@@ -127,9 +140,13 @@ class GameDetailScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Anotações',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w700, color: p.text)),
+                  Text(
+                    'Anotações',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: p.text,
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     game.notes.isEmpty ? 'Nenhuma anotação.' : game.notes,
@@ -182,8 +199,10 @@ class _Pill extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: fg),
           const SizedBox(width: 6),
-          Text(text,
-              style: TextStyle(fontWeight: FontWeight.w600, color: fg)),
+          Text(
+            text,
+            style: TextStyle(fontWeight: FontWeight.w600, color: fg),
+          ),
         ],
       ),
     );

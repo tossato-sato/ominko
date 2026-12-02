@@ -10,16 +10,19 @@ import 'game_cover.dart';
 
 /// Cor de cada status, usada nas etiquetas.
 Color statusColor(GameStatus s) => switch (s) {
-      GameStatus.playing => const Color(0xFF2E9E4F),
-      GameStatus.backlog => const Color(0xFF2962FF),
-      GameStatus.finished => const Color(0xFFE6A100),
-      GameStatus.dropped => const Color(0xFF8A8A8A),
-    };
+  GameStatus.playing => const Color(0xFF2E9E4F),
+  GameStatus.backlog => const Color(0xFF2962FF),
+  GameStatus.finished => const Color(0xFFE6A100),
+  GameStatus.dropped => const Color(0xFF8A8A8A),
+};
 
 /// Card de jogo: capa pôster (2:3), estrelas, nome e etiquetas de plataforma/status.
 class GameCard extends StatelessWidget {
-  const GameCard({super.key, required this.game});
+  const GameCard({super.key, required this.game, this.readOnly = false});
   final Game game;
+
+  /// Jogo de outra pessoa: abre a visualização sem editar/excluir.
+  final bool readOnly;
 
   /// Cards largos (tela inicial) usam texto e estrelas maiores.
   static bool _isLarge(double width) => width > 190;
@@ -37,13 +40,17 @@ class GameCard extends StatelessWidget {
 
   /// Toque: abre a visualização (somente leitura).
   void _open(BuildContext context) => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => GameDetailScreen(gameId: game.id)),
-      );
+    MaterialPageRoute(
+      builder: (_) => readOnly
+          ? GameDetailScreen.readOnly(game: game)
+          : GameDetailScreen(gameId: game.id),
+    ),
+  );
 
   /// "Editar" do menu de pressionar e segurar: vai direto para a edição.
-  void _edit(BuildContext context) => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => GameFormScreen(game: game)),
-      );
+  void _edit(BuildContext context) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => GameFormScreen(game: game)));
 
   Future<void> _showActions(BuildContext context) async {
     final action = await showModalBottomSheet<String>(
@@ -55,8 +62,10 @@ class GameCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
-                title: Text(game.title,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                title: Text(
+                  game.title,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
               ListTile(
                 leading: const Icon(Icons.edit, color: AppColors.accent),
@@ -64,8 +73,10 @@ class GameCard extends StatelessWidget {
                 onTap: () => Navigator.pop(sheet, 'edit'),
               ),
               ListTile(
-                leading:
-                    const Icon(Icons.delete_outline, color: AppColors.accent),
+                leading: const Icon(
+                  Icons.delete_outline,
+                  color: AppColors.accent,
+                ),
                 title: const Text('Excluir'),
                 onTap: () => Navigator.pop(sheet, 'delete'),
               ),
@@ -88,7 +99,7 @@ class GameCard extends StatelessWidget {
         final width = constraints.maxWidth;
         return GestureDetector(
           onTap: () => _open(context),
-          onLongPress: () => _showActions(context),
+          onLongPress: readOnly ? null : () => _showActions(context),
           child: SizedBox(
             width: width,
             height: heightFor(width),
@@ -180,7 +191,9 @@ class _Stars extends StatelessWidget {
       children: [
         for (var i = 1; i <= 5; i++)
           Icon(
-            (rating ?? 0) >= i ? Icons.star_rounded : Icons.star_outline_rounded,
+            (rating ?? 0) >= i
+                ? Icons.star_rounded
+                : Icons.star_outline_rounded,
             size: size,
             color: (rating ?? 0) >= i ? AppColors.accent : muted,
           ),
@@ -198,22 +211,22 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: ShapeDecoration(
-          shape: StadiumBorder(
-            side: filled ? BorderSide.none : BorderSide(color: color),
-          ),
-          color: filled ? color : null,
-        ),
-        child: Text(
-          text,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: filled ? Colors.white : color,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: ShapeDecoration(
+      shape: StadiumBorder(
+        side: filled ? BorderSide.none : BorderSide(color: color),
+      ),
+      color: filled ? color : null,
+    ),
+    child: Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: filled ? Colors.white : color,
+      ),
+    ),
+  );
 }

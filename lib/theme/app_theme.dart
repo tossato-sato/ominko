@@ -61,14 +61,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? text,
     Color? textMuted,
     Color? border,
-  }) =>
-      AppPalette(
-        background: background ?? this.background,
-        surface: surface ?? this.surface,
-        text: text ?? this.text,
-        textMuted: textMuted ?? this.textMuted,
-        border: border ?? this.border,
-      );
+  }) => AppPalette(
+    background: background ?? this.background,
+    surface: surface ?? this.surface,
+    text: text ?? this.text,
+    textMuted: textMuted ?? this.textMuted,
+    border: border ?? this.border,
+  );
 
   @override
   AppPalette lerp(AppPalette? other, double t) {
@@ -92,18 +91,19 @@ class AppTheme {
   static ThemeData get dark => _build(Brightness.dark, AppPalette.dark);
 
   static ThemeData _build(Brightness brightness, AppPalette p) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.accent,
-      brightness: brightness,
-    ).copyWith(
-      primary: AppColors.accent,
-      onPrimary: Colors.white,
-      surface: p.surface,
-      onSurface: p.text,
-      // Botões "tonais" (ex.: lápis de editar) em cinza neutro.
-      secondaryContainer: p.surface,
-      onSecondaryContainer: p.text,
-    );
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.accent,
+          brightness: brightness,
+        ).copyWith(
+          primary: AppColors.accent,
+          onPrimary: Colors.white,
+          surface: p.surface,
+          onSurface: p.text,
+          // Botões "tonais" (ex.: lápis de editar) em cinza neutro.
+          secondaryContainer: p.surface,
+          onSecondaryContainer: p.text,
+        );
 
     const pill = StadiumBorder();
     const buttonPadding = EdgeInsets.symmetric(horizontal: 28, vertical: 16);
@@ -166,8 +166,10 @@ class AppTheme {
         fillColor: p.surface,
         hintStyle: TextStyle(color: p.textMuted),
         prefixStyle: TextStyle(color: p.textMuted),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
+        ),
         border: fieldBorder,
         enabledBorder: fieldBorder,
         focusedBorder: fieldBorder.copyWith(

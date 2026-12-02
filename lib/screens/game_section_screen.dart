@@ -23,16 +23,17 @@ class GameSectionScreen extends StatelessWidget {
       appBar: AppBar(title: Text(status.label)),
       body: games.isEmpty
           ? Center(
-              child: Text('Nenhum jogo aqui.',
-                  style: TextStyle(color: p.textMuted)),
+              child: Text(
+                'Nenhum jogo aqui.',
+                style: TextStyle(color: p.textMuted),
+              ),
             )
           : LayoutBuilder(
               builder: (context, constraints) {
                 final cardWidth =
                     (constraints.maxWidth - _padding * 2 - _gap) / 2;
                 return GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(
-                      _padding, 4, _padding, 32),
+                  padding: const EdgeInsets.fromLTRB(_padding, 4, _padding, 32),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: _gap,
