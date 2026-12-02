@@ -24,6 +24,27 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
   Future<List<Game>>? _games;
   FriendState? _loadedFor;
 
+  /// Vindo do feed/notificações chega só um resumo (sem banner, bio,
+  /// favoritos, moldura). Mostra o resumo e troca pelo perfil completo.
+  late PublicProfile _person = widget.person;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFullProfile();
+  }
+
+  Future<void> _loadFullProfile() async {
+    try {
+      final full = await context.read<FriendsStore>().repo?.profile(
+        widget.person.id,
+      );
+      if (full != null && mounted) setState(() => _person = full);
+    } catch (e) {
+      debugPrint('Falha ao carregar o perfil completo: $e');
+    }
+  }
+
   void _loadGamesIfFriends(FriendState state) {
     if (state == _loadedFor) return;
     _loadedFor = state;
@@ -35,7 +56,7 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final p = AppPalette.of(context);
-    final profile = widget.person.profile;
+    final profile = _person.profile;
     final state = context.watch<FriendsStore>().stateOf(widget.person.id);
     _loadGamesIfFriends(state);
 

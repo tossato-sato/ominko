@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'data/feed_repository.dart';
 import 'data/friends_repository.dart';
 import 'data/game_repository.dart';
 import 'data/points_repository.dart';
@@ -12,6 +13,7 @@ import 'screens/auth_gate.dart';
 import 'state/auth_store.dart';
 import 'state/friends_store.dart';
 import 'state/game_store.dart';
+import 'state/notifications_store.dart';
 import 'state/points_store.dart';
 import 'state/profile_store.dart';
 import 'state/settings_store.dart';
@@ -26,6 +28,7 @@ Future<void> main() async {
   final ProfileRepository profileRepo;
   FriendsRepository? friendsRepo;
   PointsRepository? pointsRepo;
+  FeedRepository? feedRepo;
   if (SupabaseConfig.isConfigured) {
     await Supabase.initialize(
       url: SupabaseConfig.url,
@@ -34,6 +37,7 @@ Future<void> main() async {
     profileRepo = SupabaseProfileRepository(Supabase.instance.client);
     friendsRepo = FriendsRepository(Supabase.instance.client);
     pointsRepo = PointsRepository(Supabase.instance.client);
+    feedRepo = FeedRepository(Supabase.instance.client);
   } else {
     profileRepo = LocalProfileRepository();
   }
@@ -48,6 +52,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => ProfileStore(profileRepo)),
         ChangeNotifierProvider(create: (_) => FriendsStore(friendsRepo)),
         ChangeNotifierProvider(create: (_) => PointsStore(pointsRepo)),
+        ChangeNotifierProvider(create: (_) => NotificationsStore(feedRepo)),
         ChangeNotifierProvider(create: (_) => SettingsStore()..load()),
       ],
       child: const GameBacklogApp(),

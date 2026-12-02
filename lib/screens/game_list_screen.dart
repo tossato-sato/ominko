@@ -5,14 +5,17 @@ import '../models/game.dart';
 import '../state/auth_store.dart';
 import '../state/friends_store.dart';
 import '../state/game_store.dart';
+import '../state/notifications_store.dart';
 import '../state/points_store.dart';
 import '../state/profile_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_card.dart';
 import '../widgets/profile_avatar.dart';
+import 'activity_feed_screen.dart';
 import 'friends_screen.dart';
 import 'game_form_screen.dart';
 import 'game_section_screen.dart';
+import 'notifications_screen.dart';
 import 'profile_screen.dart';
 
 /// Ordem das fileiras na tela inicial.
@@ -36,23 +39,26 @@ class GameListScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Meu Backlog'),
         actions: [
-          if (context.watch<AuthStore>().isSignedIn)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Badge(
-                // Pedidos de amizade esperando resposta.
-                isLabelVisible: context.watch<FriendsStore>().pendingCount > 0,
-                label: Text('${context.watch<FriendsStore>().pendingCount}'),
-                backgroundColor: AppPalette.of(context).accent,
-                child: IconButton.filledTonal(
-                  tooltip: 'Amigos',
-                  icon: const Icon(Icons.people_alt_outlined),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const FriendsScreen()),
-                  ),
-                ),
-              ),
+          if (context.watch<AuthStore>().isSignedIn) ...[
+            _AppBarButton(
+              tooltip: 'Atividades de Amigos',
+              icon: Icons.dynamic_feed_outlined,
+              screen: const ActivityFeedScreen(),
             ),
+            _AppBarButton(
+              tooltip: 'Notificações',
+              icon: Icons.notifications_none,
+              count: context.watch<NotificationsStore>().unreadCount,
+              screen: const NotificationsScreen(),
+            ),
+            _AppBarButton(
+              tooltip: 'Amigos',
+              icon: Icons.people_alt_outlined,
+              // Pedidos de amizade esperando resposta.
+              count: context.watch<FriendsStore>().pendingCount,
+              screen: const FriendsScreen(),
+            ),
+          ],
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: GestureDetector(
@@ -245,6 +251,40 @@ class _EmptyState extends StatelessWidget {
               style: TextStyle(color: p.textMuted),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão redondo da barra do topo, com contador opcional.
+class _AppBarButton extends StatelessWidget {
+  const _AppBarButton({
+    required this.tooltip,
+    required this.icon,
+    required this.screen,
+    this.count = 0,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final Widget screen;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 6),
+      child: Badge(
+        isLabelVisible: count > 0,
+        label: Text(count > 9 ? '9+' : '$count'),
+        backgroundColor: AppPalette.of(context).accent,
+        child: IconButton.filledTonal(
+          tooltip: tooltip,
+          icon: Icon(icon),
+          onPressed: () =>
+              Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => screen)),
         ),
       ),
     );
