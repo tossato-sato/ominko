@@ -3,7 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../models/game.dart';
 import '../state/game_store.dart';
+import '../state/profile_store.dart';
+import '../widgets/profile_avatar.dart';
 import 'game_form_screen.dart';
+import 'profile_screen.dart';
 
 class GameListScreen extends StatelessWidget {
   const GameListScreen({super.key});
@@ -17,9 +20,30 @@ class GameListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = context.watch<GameStore>();
+    final profile = context.watch<ProfileStore>().profile;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Meu Backlog')),
+      appBar: AppBar(
+        title: const Text('Meu Backlog'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ProfileScreen()),
+              ),
+              child: ProfileAvatar(
+                initials: profile.initials,
+                photoPath: profile.photoPath,
+                borderColor: profile.borderColor == null
+                    ? null
+                    : Color(profile.borderColor!),
+                size: 40,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           SingleChildScrollView(

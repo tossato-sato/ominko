@@ -15,6 +15,9 @@ class GameStore extends ChangeNotifier {
   bool get loading => _loading;
   GameStatus? get filter => _filter;
 
+  /// Todos os jogos, ignorando o filtro.
+  List<Game> get allGames => List.unmodifiable(_games);
+
   List<Game> get games => _filter == null
       ? List.unmodifiable(_games)
       : _games.where((g) => g.status == _filter).toList();
