@@ -9,12 +9,21 @@ import '../models/user_profile.dart';
 /// Contrato de persistência do perfil.
 abstract class ProfileRepository {
   Future<UserProfile> load();
+
+  /// Pode lançar [UsernameTakenException] se o @apelido já estiver em uso.
   Future<void> save(UserProfile profile);
 
-  /// Copia a imagem escolhida para a pasta do app e devolve o novo caminho.
-  /// [prefix] identifica o tipo (ex.: 'avatar', 'banner').
+  /// Guarda a imagem escolhida e devolve onde ela ficou: um caminho local
+  /// ou uma URL (na nuvem). [prefix] identifica o tipo ('avatar', 'banner').
   Future<String> storePhoto(String sourcePath, {String prefix = 'avatar'});
-  Future<void> deletePhoto(String path);
+  Future<void> deletePhoto(String pathOrUrl);
+}
+
+/// O @apelido escolhido já pertence a outra pessoa.
+class UsernameTakenException implements Exception {
+  const UsernameTakenException();
+  @override
+  String toString() => 'Esse @apelido já está em uso.';
 }
 
 class LocalProfileRepository implements ProfileRepository {

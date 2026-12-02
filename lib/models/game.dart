@@ -18,6 +18,8 @@ class Game {
     this.status = GameStatus.backlog,
     this.rating,
     this.notes = '',
+    this.coverUrl,
+    this.rawgId,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
@@ -27,6 +29,10 @@ class Game {
   final GameStatus status;
   final int? rating; // 1 a 5, opcional
   final String notes;
+
+  /// Imagem do jogo vinda da RAWG (opcional).
+  final String? coverUrl;
+  final int? rawgId;
   final DateTime createdAt;
 
   Game copyWith({
@@ -35,6 +41,8 @@ class Game {
     GameStatus? status,
     int? rating,
     String? notes,
+    String? coverUrl,
+    int? rawgId,
   }) {
     return Game(
       id: id,
@@ -43,6 +51,8 @@ class Game {
       status: status ?? this.status,
       rating: rating ?? this.rating,
       notes: notes ?? this.notes,
+      coverUrl: coverUrl ?? this.coverUrl,
+      rawgId: rawgId ?? this.rawgId,
       createdAt: createdAt,
     );
   }
@@ -54,6 +64,8 @@ class Game {
         'status': status.name,
         'rating': rating,
         'notes': notes,
+        'coverUrl': coverUrl,
+        'rawgId': rawgId,
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -64,6 +76,8 @@ class Game {
         status: GameStatus.values.byName(json['status'] as String),
         rating: json['rating'] as int?,
         notes: json['notes'] as String? ?? '',
+        coverUrl: json['coverUrl'] as String?,
+        rawgId: json['rawgId'] as int?,
         createdAt: DateTime.parse(json['createdAt'] as String),
       );
 }

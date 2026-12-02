@@ -4,18 +4,24 @@ import 'package:provider/provider.dart';
 import '../models/game.dart';
 import '../state/game_store.dart';
 import '../state/profile_store.dart';
+import '../theme/app_theme.dart';
+import '../widgets/game_card.dart';
 import '../widgets/profile_avatar.dart';
 import 'game_form_screen.dart';
+import 'game_section_screen.dart';
 import 'profile_screen.dart';
 
+/// Ordem das fileiras na tela inicial.
+const homeSections = [
+  GameStatus.playing,
+  GameStatus.backlog,
+  GameStatus.finished,
+  GameStatus.dropped,
+];
+
+/// Tela inicial: uma fileira horizontal de jogos para cada status.
 class GameListScreen extends StatelessWidget {
   const GameListScreen({super.key});
-
-  void _openForm(BuildContext context, [Game? game]) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => GameFormScreen(game: game)),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,75 +50,127 @@ class GameListScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              children: [
-                _FilterChip(label: 'Todos', selected: store.filter == null,
-                    onTap: () => store.setFilter(null)),
-                for (final s in GameStatus.values)
-                  _FilterChip(label: s.label, selected: store.filter == s,
-                      onTap: () => store.setFilter(s)),
-              ],
-            ),
-          ),
-          Expanded(
-            child: store.loading
-                ? const Center(child: CircularProgressIndicator())
-                : store.games.isEmpty
-                    ? const Center(child: Text('Nenhum jogo por aqui ainda.'))
-                    : ListView.builder(
-                        itemCount: store.games.length,
-                        itemBuilder: (context, i) {
-                          final game = store.games[i];
-                          return Dismissible(
-                            key: ValueKey(game.id),
-                            direction: DismissDirection.endToStart,
-                            background: Container(
-                              color: Colors.red,
-                              alignment: Alignment.centerRight,
-                              padding: const EdgeInsets.only(right: 16),
-                              child: const Icon(Icons.delete, color: Colors.white),
-                            ),
-                            onDismissed: (_) => store.remove(game.id),
-                            child: ListTile(
-                              leading: const Icon(Icons.videogame_asset),
-                              title: Text(game.title),
-                              subtitle: Text([
-                                if (game.platform.isNotEmpty) game.platform,
-                                game.status.label,
-                              ].join(' • ')),
-                              trailing: game.rating == null
-                                  ? null
-                                  : Text('★' * game.rating!),
-                              onTap: () => _openForm(context, game),
-                            ),
-                          );
-                        },
-                      ),
-          ),
-        ],
-      ),
+      body: store.loading
+          ? const Center(child: CircularProgressIndicator())
+          : store.allGames.isEmpty
+              ? const _EmptyState()
+              : ListView(
+                  padding: const EdgeInsets.only(top: 4, bottom: 96),
+                  children: [
+                    for (final status in homeSections)
+                      if (store.byStatus(status).isNotEmpty)
+                        _GameRow(status: status, games: store.byStatus(status)),
+                  ],
+                ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _openForm(context),
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const GameFormScreen()),
+        ),
         child: const Icon(Icons.add),
       ),
     );
   }
 }
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.selected, required this.onTap});
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+/// Uma fileira: título, contador, "Ver todos" e carrossel horizontal.
+class _GameRow extends StatelessWidget {
+  const _GameRow({required this.status, required this.games});
+  final GameStatus status;
+  final List<Game> games;
+
+  static const _gap = 14.0;
+  static const _sidePadding = 20.0;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: FilterChip(label: Text(label), selected: selected, onSelected: (_) => onTap()),
-      );
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    // Pôsteres: ~2 por tela, deixando o terceiro aparecer
+    // na borda para indicar que dá para arrastar.
+    final cardWidth =
+        (MediaQuery.sizeOf(context).width * 0.44).clamp(150.0, 240.0);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(_sidePadding, 0, 8, 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 6,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: statusColor(status),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  status.label,
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    color: p.text,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text('${games.length}',
+                    style: TextStyle(fontSize: 15, color: p.textMuted)),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => GameSectionScreen(status: status),
+                    ),
+                  ),
+                  child: const Text('Ver todos'),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: GameCard.heightFor(cardWidth),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: _sidePadding),
+              itemCount: games.length,
+              separatorBuilder: (_, _) => const SizedBox(width: _gap),
+              itemBuilder: (context, i) => SizedBox(
+                width: cardWidth,
+                child: GameCard(game: games[i]),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.videogame_asset_outlined, size: 64, color: p.textMuted),
+            const SizedBox(height: 12),
+            Text('Nenhum jogo por aqui ainda.',
+                style: TextStyle(fontSize: 16, color: p.text)),
+            const SizedBox(height: 4),
+            Text('Toque no + para adicionar o primeiro.',
+                style: TextStyle(color: p.textMuted)),
+          ],
+        ),
+      ),
+    );
+  }
 }

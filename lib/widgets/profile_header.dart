@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'image_source.dart';
 import 'profile_avatar.dart';
 
 /// Proporção do banner (largura : altura).
@@ -31,7 +30,8 @@ class ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasBanner = bannerPath != null && File(bannerPath!).existsSync();
+    final banner = imageFromPath(bannerPath);
+    final hasBanner = banner != null;
     final editable = onTapBanner != null || onTapAvatar != null;
 
     return Stack(
@@ -48,7 +48,7 @@ class ProfileHeader extends StatelessWidget {
               child: AspectRatio(
                 aspectRatio: kBannerAspectRatio,
                 child: hasBanner
-                    ? Image.file(File(bannerPath!), fit: BoxFit.cover)
+                    ? Image(image: banner, fit: BoxFit.cover)
                     : const DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(

@@ -1,24 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'data/game_repository.dart';
 import 'data/profile_repository.dart';
-import 'screens/game_list_screen.dart';
+import 'data/supabase_config.dart';
+import 'data/supabase_profile_repository.dart';
+import 'screens/auth_gate.dart';
+import 'state/auth_store.dart';
 import 'state/game_store.dart';
 import 'state/profile_store.dart';
 import 'state/settings_store.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Com as chaves do Supabase: conta + perfil na nuvem.
+  // Sem elas: modo local (tudo só no aparelho, sem login).
+  final ProfileRepository profileRepo;
+  if (SupabaseConfig.isConfigured) {
+    await Supabase.initialize(
+      url: SupabaseConfig.url,
+      publishableKey: SupabaseConfig.publishableKey,
+    );
+    profileRepo = SupabaseProfileRepository(Supabase.instance.client);
+  } else {
+    profileRepo = LocalProfileRepository();
+  }
+
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => GameStore(LocalGameRepository())..load(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ProfileStore(LocalProfileRepository())..load(),
-        ),
+        ChangeNotifierProvider(create: (_) => AuthStore()),
+        // Os jogos também são carregados pelo AuthGate (lista de cada conta).
+        ChangeNotifierProvider(create: (_) => GameStore(LocalGameRepository())),
+        // O perfil é carregado pelo AuthGate (depende de quem está logado).
+        ChangeNotifierProvider(create: (_) => ProfileStore(profileRepo)),
         ChangeNotifierProvider(create: (_) => SettingsStore()..load()),
       ],
       child: const GameBacklogApp(),
@@ -32,12 +50,16 @@ class GameBacklogApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Game Backlog',
+      title: 'Ominko',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: context.watch<SettingsStore>().themeMode,
-      home: const GameListScreen(),
+      // Português do Brasil em textos do sistema (copiar/colar, datas, etc.).
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: const AuthGate(),
     );
   }
 }

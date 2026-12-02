@@ -7,29 +7,31 @@ import '../models/game.dart';
 class GameStore extends ChangeNotifier {
   GameStore(this._repo);
 
-  final GameRepository _repo;
+  GameRepository _repo;
+
+  /// Troca de conta: passa a usar a lista de jogos de [repo].
+  Future<void> switchTo(GameRepository repo) async {
+    _repo = repo;
+    _games = [];
+    _loading = true;
+    notifyListeners();
+    await load();
+  }
   List<Game> _games = [];
   bool _loading = true;
-  GameStatus? _filter;
 
   bool get loading => _loading;
-  GameStatus? get filter => _filter;
 
-  /// Todos os jogos, ignorando o filtro.
+  /// Todos os jogos (mais recentes primeiro).
   List<Game> get allGames => List.unmodifiable(_games);
 
-  List<Game> get games => _filter == null
-      ? List.unmodifiable(_games)
-      : _games.where((g) => g.status == _filter).toList();
+  /// Jogos de um status específico.
+  List<Game> byStatus(GameStatus status) =>
+      _games.where((g) => g.status == status).toList();
 
   Future<void> load() async {
     _games = await _repo.loadAll();
     _loading = false;
-    notifyListeners();
-  }
-
-  void setFilter(GameStatus? status) {
-    _filter = status;
     notifyListeners();
   }
 

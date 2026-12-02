@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:file_selector/file_selector.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +39,18 @@ Future<String?> pickFileAndCrop(BuildContext context, CropKind kind) async {
   return cropImage(context, file.path, kind);
 }
 
+Future<String> _downloadToTemp(String url) async {
+  final res = await http.get(Uri.parse(url));
+  if (res.statusCode != 200) {
+    throw Exception('Não foi possível baixar a imagem (${res.statusCode}).');
+  }
+  final dir = await getTemporaryDirectory();
+  final file =
+      File('${dir.path}/edit_${DateTime.now().millisecondsSinceEpoch}.jpg');
+  await file.writeAsBytes(res.bodyBytes);
+  return file.path;
+}
+
 /// Abre o editor de recorte (zoom, mover, girar) para uma imagem existente.
 Future<String?> cropImage(
   BuildContext context,
@@ -44,6 +60,9 @@ Future<String?> cropImage(
   final p = AppPalette.of(context);
   final isDark = Theme.of(context).brightness == Brightness.dark;
   final isAvatar = kind == CropKind.avatar;
+
+  // O editor só trabalha com arquivos: se a imagem está na nuvem, baixa antes.
+  if (path.startsWith('http')) path = await _downloadToTemp(path);
 
   final cropped = await ImageCropper().cropImage(
     sourcePath: path,

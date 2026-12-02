@@ -1,3 +1,5 @@
+import '../utils/text.dart';
+
 /// Perfil do usuário do app.
 class UserProfile {
   const UserProfile({
@@ -28,8 +30,9 @@ class UserProfile {
 
   String get initials {
     final parts = displayName.trim().split(RegExp(r'\s+'));
-    final first = parts.first.isNotEmpty ? parts.first[0] : '';
-    final last = parts.length > 1 && parts.last.isNotEmpty ? parts.last[0] : '';
+    // firstChar não quebra letras acentuadas nem emojis (ex.: "Élvis", "🎮").
+    final first = firstChar(parts.first);
+    final last = parts.length > 1 ? firstChar(parts.last) : '';
     return (first + last).toUpperCase();
   }
 

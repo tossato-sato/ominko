@@ -2,8 +2,12 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../data/profile_repository.dart';
+import '../state/auth_store.dart';
 import '../state/profile_store.dart';
+import '../utils/username.dart';
 import '../theme/app_theme.dart';
+import '../widgets/form_fields.dart';
 import '../widgets/image_tools.dart';
 import '../widgets/profile_header.dart';
 
@@ -129,25 +133,38 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
-    await context.read<ProfileStore>().save(
-          _original.copyWith(
-            name: _name.text.trim(),
-            nickname: _nickname.text.trim().replaceFirst(RegExp('^@'), ''),
-            bio: _bio.text.trim(),
-            favoritePlatform: _platform.text.trim(),
-            favoriteGenre: _genre.text.trim(),
-            borderColor: _borderColor,
-            clearBorderColor: _borderColor == null,
-          ),
-          photo: _photo.change,
-          banner: _banner.change,
-        );
-    if (mounted) Navigator.of(context).pop();
+    try {
+      await context.read<ProfileStore>().save(
+            _original.copyWith(
+              name: _name.text.trim(),
+              nickname: cleanUsername(_nickname.text),
+              bio: _bio.text.trim(),
+              favoritePlatform: _platform.text.trim(),
+              favoriteGenre: _genre.text.trim(),
+              borderColor: _borderColor,
+              clearBorderColor: _borderColor == null,
+            ),
+            photo: _photo.change,
+            banner: _banner.change,
+          );
+      if (mounted) Navigator.of(context).pop();
+    } on UsernameTakenException {
+      _showError('Esse @apelido já está em uso. Escolha outro.');
+    } catch (_) {
+      _showError('Não foi possível salvar. Verifique sua internet.');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
     final initials = _name.text.trim().isEmpty
         ? '?'
         : _original.copyWith(name: _name.text).initials;
@@ -167,32 +184,54 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
               onTapAvatar: () => _showImageOptions(_photo, CropKind.avatar),
               onTapBanner: () => _showImageOptions(_banner, CropKind.banner),
             ),
+            const SizedBox(height: 28),
+            const FormSectionTitle('Aparência'),
+            LabeledField(
+              label: 'Cor da borda',
+              child: _BorderColorPicker(
+                selected: _borderColor,
+                onChanged: (c) => setState(() => _borderColor = c),
+              ),
+            ),
             const SizedBox(height: 8),
-            Text(
-              'Toque na foto ou no banner para alterar',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: p.textMuted),
-            ),
-            const SizedBox(height: 20),
-            _SectionLabel('Cor da borda'),
-            _BorderColorPicker(
-              selected: _borderColor,
-              onChanged: (c) => setState(() => _borderColor = c),
-            ),
-            const SizedBox(height: 20),
-            _SectionLabel('Informações'),
-            _Field(
-              controller: _name,
+            const FormSectionTitle('Informações'),
+            LabeledTextField(
               label: 'Nome',
+              controller: _name,
+              hint: 'Como você quer ser chamado',
+              capitalization: TextCapitalization.words,
               onChanged: (_) => setState(() {}),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'Informe seu nome' : null,
             ),
-            _Field(controller: _nickname, label: 'Apelido', prefix: '@'),
-            _Field(controller: _bio, label: 'Sobre você', maxLines: 3),
-            _Field(controller: _platform, label: 'Plataforma favorita'),
-            _Field(controller: _genre, label: 'Gênero favorito'),
-            const SizedBox(height: 16),
+            LabeledTextField(
+              label: 'Apelido',
+              controller: _nickname,
+              prefix: '@',
+              hint: 'seu_apelido',
+              capitalization: TextCapitalization.none,
+              // Na nuvem o @apelido é obrigatório e único (usado por amigos).
+              validator: context.read<AuthStore>().cloudEnabled
+                  ? validateUsername
+                  : null,
+            ),
+            LabeledTextField(
+              label: 'Sobre você',
+              controller: _bio,
+              hint: 'Uma frase sobre você como jogador',
+              maxLines: 3,
+            ),
+            LabeledTextField(
+              label: 'Plataforma favorita',
+              controller: _platform,
+              hint: 'Ex.: PC, Nintendo Switch',
+            ),
+            LabeledTextField(
+              label: 'Gênero favorito',
+              controller: _genre,
+              hint: 'Ex.: RPG, Soulslike',
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
@@ -224,25 +263,8 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 10),
-        child: Text(
-          text,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: AppPalette.of(context).text,
-          ),
-        ),
-      );
-}
-
-/// Fileira de bolinhas coloridas. A primeira ("auto") segue o tema.
+/// Fileira de bolinhas coloridas (arrasta para o lado).
+/// A primeira ("auto") segue o tema.
 class _BorderColorPicker extends StatelessWidget {
   const _BorderColorPicker({required this.selected, required this.onChanged});
   final int? selected;
@@ -258,14 +280,14 @@ class _BorderColorPicker extends StatelessWidget {
         onTap: () => onChanged(value),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          width: 44,
-          height: 44,
-          padding: const EdgeInsets.all(3),
+          width: 46,
+          height: 46,
+          padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: isSelected ? AppColors.accent : Colors.transparent,
-              width: 3,
+              color: isSelected ? p.text : Colors.transparent,
+              width: 2,
             ),
           ),
           child: Container(
@@ -281,54 +303,25 @@ class _BorderColorPicker extends StatelessWidget {
       );
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            dot(
-              value: null,
-              color: p.surface,
-              child: Icon(Icons.auto_awesome, size: 16, color: p.textMuted),
-            ),
-            for (final c in AppColors.borderOptions)
-              dot(value: c.toARGB32(), color: c),
-          ],
-        ),
+    final items = [
+      dot(
+        value: null,
+        color: p.surface,
+        child: Icon(Icons.auto_awesome, size: 16, color: p.textMuted),
+      ),
+      for (final c in AppColors.borderOptions)
+        dot(value: c.toARGB32(), color: c),
+    ];
+
+    return SizedBox(
+      height: 46,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemBuilder: (_, i) => items[i],
       ),
     );
   }
 }
 
-class _Field extends StatelessWidget {
-  const _Field({
-    required this.controller,
-    required this.label,
-    this.prefix,
-    this.maxLines = 1,
-    this.validator,
-    this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final String? prefix;
-  final int maxLines;
-  final String? Function(String?)? validator;
-  final ValueChanged<String>? onChanged;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: TextFormField(
-          controller: controller,
-          maxLines: maxLines,
-          validator: validator,
-          onChanged: onChanged,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(labelText: label, prefixText: prefix),
-        ),
-      );
-}

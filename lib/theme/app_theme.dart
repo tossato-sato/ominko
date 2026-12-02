@@ -100,6 +100,9 @@ class AppTheme {
       onPrimary: Colors.white,
       surface: p.surface,
       onSurface: p.text,
+      // Botões "tonais" (ex.: lápis de editar) em cinza neutro.
+      secondaryContainer: p.surface,
+      onSecondaryContainer: p.text,
     );
 
     const pill = StadiumBorder();
@@ -161,6 +164,8 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: p.surface,
+        hintStyle: TextStyle(color: p.textMuted),
+        prefixStyle: TextStyle(color: p.textMuted),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         border: fieldBorder,

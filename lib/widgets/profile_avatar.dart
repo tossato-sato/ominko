@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'image_source.dart';
 
 /// Avatar redondo com borda colorida. Mostra a foto, ou as iniciais.
 class ProfileAvatar extends StatelessWidget {
@@ -23,7 +22,8 @@ class ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasPhoto = photoPath != null && File(photoPath!).existsSync();
+    final image = imageFromPath(photoPath);
+    final hasPhoto = image != null;
 
     return Container(
       width: size,
@@ -38,12 +38,7 @@ class ProfileAvatar extends StatelessWidget {
         boxShadow: const [
           BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4)),
         ],
-        image: hasPhoto
-            ? DecorationImage(
-                image: FileImage(File(photoPath!)),
-                fit: BoxFit.cover,
-              )
-            : null,
+        image: hasPhoto ? DecorationImage(image: image, fit: BoxFit.cover) : null,
       ),
       alignment: Alignment.center,
       child: hasPhoto
