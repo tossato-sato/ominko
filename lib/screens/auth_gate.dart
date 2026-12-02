@@ -6,6 +6,7 @@ import '../data/game_repository.dart';
 import '../data/legacy_data.dart';
 import '../data/profile_migration.dart';
 import '../data/profile_repository.dart';
+import '../data/supabase_game_repository.dart';
 import '../data/supabase_profile_repository.dart';
 import '../state/auth_store.dart';
 import '../state/game_store.dart';
@@ -52,9 +53,12 @@ class _AuthGateState extends State<AuthGate> {
         }
       }
       await profiles.load();
-      // Cada conta tem a sua lista de jogos (modo local: a lista antiga).
+      // Cada conta tem a sua lista de jogos, na nuvem com cópia no
+      // aparelho (modo local: só a lista antiga do aparelho).
       await games.switchTo(
-        LocalGameRepository(userId: auth.isSignedIn ? userId : null),
+        auth.isSignedIn
+            ? SupabaseGameRepository(Supabase.instance.client, userId: userId)
+            : LocalGameRepository(),
       );
       _loadedFor = userId;
     } catch (e, st) {

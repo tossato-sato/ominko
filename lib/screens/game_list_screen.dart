@@ -52,16 +52,32 @@ class GameListScreen extends StatelessWidget {
       ),
       body: store.loading
           ? const Center(child: CircularProgressIndicator())
-          : store.allGames.isEmpty
-              ? const _EmptyState()
-              : ListView(
-                  padding: const EdgeInsets.only(top: 4, bottom: 96),
-                  children: [
-                    for (final status in homeSections)
-                      if (store.byStatus(status).isNotEmpty)
-                        _GameRow(status: status, games: store.byStatus(status)),
-                  ],
-                ),
+          : RefreshIndicator(
+              // Puxar para baixo: sincroniza com a nuvem.
+              onRefresh: store.sync,
+              child: store.allGames.isEmpty
+                  ? LayoutBuilder(
+                      builder: (context, c) => SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: SizedBox(
+                          height: c.maxHeight,
+                          child: const _EmptyState(),
+                        ),
+                      ),
+                    )
+                  : ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(top: 4, bottom: 96),
+                      children: [
+                        if (store.offline) const _OfflineBanner(),
+                        for (final status in homeSections)
+                          if (store.byStatus(status).isNotEmpty)
+                            _GameRow(
+                                status: status,
+                                games: store.byStatus(status)),
+                      ],
+                    ),
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const GameFormScreen()),
@@ -141,6 +157,32 @@ class _GameRow extends StatelessWidget {
                 width: cardWidth,
                 child: GameCard(game: games[i]),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Aviso discreto quando a sincronização falhou (sem internet).
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Row(
+        children: [
+          Icon(Icons.cloud_off, size: 16, color: p.textMuted),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Sem conexão. Suas mudanças estão salvas no aparelho e '
+              'sobem quando a internet voltar.',
+              style: TextStyle(fontSize: 12, color: p.textMuted),
             ),
           ),
         ],

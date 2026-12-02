@@ -8,19 +8,17 @@ class GameStore extends ChangeNotifier {
   GameStore(this._repo);
 
   GameRepository _repo;
-
-  /// Troca de conta: passa a usar a lista de jogos de [repo].
-  Future<void> switchTo(GameRepository repo) async {
-    _repo = repo;
-    _games = [];
-    _loading = true;
-    notifyListeners();
-    await load();
-  }
   List<Game> _games = [];
   bool _loading = true;
+  bool _syncing = false;
+  bool _offline = false;
 
   bool get loading => _loading;
+  bool get syncing => _syncing;
+
+  /// A última sincronização falhou (sem internet?). Os dados continuam
+  /// salvos no aparelho e sobem na próxima vez.
+  bool get offline => _offline;
 
   /// Todos os jogos (mais recentes primeiro).
   List<Game> get allGames => List.unmodifiable(_games);
@@ -29,10 +27,40 @@ class GameStore extends ChangeNotifier {
   List<Game> byStatus(GameStatus status) =>
       _games.where((g) => g.status == status).toList();
 
+  /// Troca de conta: passa a usar a lista de jogos de [repo].
+  Future<void> switchTo(GameRepository repo) async {
+    _repo = repo;
+    _games = [];
+    _loading = true;
+    _offline = false;
+    notifyListeners();
+    await load();
+  }
+
+  /// Mostra a cópia do aparelho na hora e sincroniza em seguida.
   Future<void> load() async {
     _games = await _repo.loadAll();
     _loading = false;
     notifyListeners();
+    sync();
+  }
+
+  Future<void> sync() async {
+    if (_syncing) return;
+    final repo = _repo;
+    _syncing = true;
+    notifyListeners();
+    try {
+      final fresh = await repo.sync();
+      if (fresh != null && identical(repo, _repo)) _games = fresh;
+      _offline = false;
+    } catch (e) {
+      debugPrint('Falha ao sincronizar os jogos: $e');
+      _offline = true;
+    } finally {
+      _syncing = false;
+      notifyListeners();
+    }
   }
 
   Future<void> upsert(Game game) async {
@@ -42,16 +70,13 @@ class GameStore extends ChangeNotifier {
     } else {
       _games.insert(0, game);
     }
-    await _persist();
+    notifyListeners();
+    await _repo.upsert(game);
   }
 
   Future<void> remove(String id) async {
     _games.removeWhere((g) => g.id == id);
-    await _persist();
-  }
-
-  Future<void> _persist() async {
     notifyListeners();
-    await _repo.saveAll(_games);
+    await _repo.delete(id);
   }
 }
