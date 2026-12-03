@@ -44,6 +44,7 @@ class SupabaseProfileRepository implements ProfileRepository {
     accentItem: row['accent_item'] as String?,
     badgeItem: row['badge_item'] as String?,
     frameItem: row['frame_item'] as String?,
+    themeItem: row['theme_item'] as String?,
   );
 
   @override

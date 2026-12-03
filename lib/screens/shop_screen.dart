@@ -182,6 +182,7 @@ class _ItemCardState extends State<_ItemCard> {
       ItemKind.accent => profile.accentItem,
       ItemKind.badge => profile.badgeItem,
       ItemKind.frame => profile.frameItem,
+      ItemKind.theme => profile.themeItem,
     };
   }
 
@@ -385,7 +386,95 @@ class _Preview extends StatelessWidget {
             ),
           ),
         );
+      case ItemKind.theme:
+        final style = ShopVisuals.theme(item.id);
+        if (style == null) return const SizedBox.shrink();
+        return _ThemePreview(palette: style.of(Theme.of(context).brightness));
     }
+  }
+}
+
+/// Miniatura do app nas cores do tema: fundo, cartão, textos e destaque.
+class _ThemePreview extends StatelessWidget {
+  const _ThemePreview({required this.palette});
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = palette;
+    Widget line(double w, Color c) => Container(
+      width: w,
+      height: 5,
+      decoration: BoxDecoration(
+        color: c,
+        borderRadius: BorderRadius.circular(3),
+      ),
+    );
+    return Container(
+      width: 110,
+      height: 60,
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: t.background,
+        gradient: t.backgroundGradient == null
+            ? null
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: t.backgroundGradient!,
+              ),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: t.border),
+      ),
+      child: Stack(
+        children: [
+          Container(
+            width: 62,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: t.surface,
+              borderRadius: BorderRadius.circular(t.cardRadius / 3),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                line(44, t.text),
+                line(56, t.textMuted),
+                line(30, t.accent),
+              ],
+            ),
+          ),
+          // Mini capa com a moldura do tema.
+          Align(
+            alignment: Alignment.centerRight,
+            child: Container(
+              width: 30,
+              height: 44,
+              padding: EdgeInsets.all(
+                t.cover.borderColors.isEmpty ? 0 : t.cover.borderWidth / 2,
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(t.cover.radius / 3),
+                gradient: t.cover.borderColors.length > 1
+                    ? LinearGradient(colors: t.cover.borderColors)
+                    : null,
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(t.cover.radius / 4),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [t.accent.withValues(alpha: 0.55), t.accent],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

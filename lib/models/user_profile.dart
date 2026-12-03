@@ -15,6 +15,7 @@ class UserProfile {
     this.accentItem,
     this.badgeItem,
     this.frameItem,
+    this.themeItem,
   });
 
   final String name;
@@ -35,6 +36,7 @@ class UserProfile {
   final String? accentItem;
   final String? badgeItem;
   final String? frameItem;
+  final String? themeItem;
 
   String get displayName => name.isNotEmpty ? name : 'Jogador';
 
@@ -72,6 +74,7 @@ class UserProfile {
       accentItem: accentItem,
       badgeItem: badgeItem,
       frameItem: frameItem,
+      themeItem: themeItem,
     );
   }
 

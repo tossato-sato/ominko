@@ -65,15 +65,16 @@ class GameBacklogApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Cor de destaque comprada na loja (padrão: vermelho).
-    final accent =
-        ShopVisuals.accent(context.watch<ProfileStore>().profile.accentItem) ??
-        AppColors.accent;
+    // Tema da loja troca tudo, inclusive o destaque. Sem tema: paleta
+    // padrão com a cor de destaque comprada (padrão: vermelho).
+    final profile = context.watch<ProfileStore>().profile;
+    final style = ShopVisuals.theme(profile.themeItem);
+    final accent = style == null ? ShopVisuals.accent(profile.accentItem) : null;
     return MaterialApp(
       title: 'Ominko',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(accent),
-      darkTheme: AppTheme.dark(accent),
+      theme: AppTheme.light(accent: accent, style: style),
+      darkTheme: AppTheme.dark(accent: accent, style: style),
       themeMode: context.watch<SettingsStore>().themeMode,
       // Português do Brasil em textos do sistema (copiar/colar, datas, etc.).
       locale: const Locale('pt', 'BR'),
