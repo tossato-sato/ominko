@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/game_card.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/profile_header.dart';
+import 'chat_screen.dart';
 import 'friends_screen.dart';
 import 'game_list_screen.dart' show homeSections;
 
@@ -103,8 +104,23 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
             ),
           ],
           const SizedBox(height: 16),
-          Center(
-            child: FriendActionButton(person: widget.person, state: state),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              FriendActionButton(person: widget.person, state: state),
+              if (state == FriendState.friends)
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ChatScreen(person: _person),
+                    ),
+                  ),
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: const Text('Mensagem'),
+                ),
+            ],
           ),
           if (profile.favoritePlatform.isNotEmpty ||
               profile.favoriteGenre.isNotEmpty) ...[

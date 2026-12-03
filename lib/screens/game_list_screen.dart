@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/game.dart';
 import '../state/auth_store.dart';
+import '../state/chat_store.dart';
 import '../state/friends_store.dart';
 import '../state/game_store.dart';
 import '../state/notifications_store.dart';
@@ -54,8 +55,10 @@ class GameListScreen extends StatelessWidget {
             _AppBarButton(
               tooltip: 'Amigos',
               icon: Icons.people_alt_outlined,
-              // Pedidos de amizade esperando resposta.
-              count: context.watch<FriendsStore>().pendingCount,
+              // Pedidos de amizade esperando resposta + mensagens não lidas.
+              count:
+                  context.watch<FriendsStore>().pendingCount +
+                  context.watch<ChatStore>().unreadTotal,
               screen: const FriendsScreen(),
             ),
           ],
@@ -274,14 +277,16 @@ class _AppBarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(right: 6),
+      padding: const EdgeInsets.only(right: 4),
       child: Badge(
         isLabelVisible: count > 0,
         label: Text(count > 9 ? '9+' : '$count'),
         backgroundColor: AppPalette.of(context).accent,
         child: IconButton.filledTonal(
           tooltip: tooltip,
-          icon: Icon(icon),
+          // Compacto: cabem 4 botões sem cortar o título.
+          visualDensity: VisualDensity.compact,
+          icon: Icon(icon, size: 22),
           onPressed: () =>
               Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => screen)),

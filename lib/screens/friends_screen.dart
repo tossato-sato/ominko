@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../data/friends_repository.dart';
+import '../state/chat_store.dart';
 import '../state/friends_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/profile_avatar.dart';
+import 'chat_screen.dart';
 import 'friend_profile_screen.dart';
 
 /// Amigos: busca por @apelido, pedidos recebidos/enviados e lista.
@@ -201,6 +203,31 @@ class _PeopleCard extends StatelessWidget {
   }
 }
 
+/// Abre a conversa com um amigo; mostra as mensagens não lidas.
+class _ChatButton extends StatelessWidget {
+  const _ChatButton({required this.person});
+  final PublicProfile person;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final unread = context.watch<ChatStore>().unreadFrom(person.id);
+    return IconButton(
+      tooltip: 'Mensagem',
+      visualDensity: VisualDensity.compact,
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => ChatScreen(person: person)),
+      ),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text(unread > 9 ? '9+' : '$unread'),
+        backgroundColor: p.accent,
+        child: Icon(Icons.chat_bubble_outline, size: 20, color: p.accent),
+      ),
+    );
+  }
+}
+
 /// Uma pessoa: foto, nome, @apelido e ação (adicionar/aceitar/...).
 class PersonTile extends StatelessWidget {
   const PersonTile({super.key, required this.person});
@@ -223,11 +250,18 @@ class PersonTile extends StatelessWidget {
         borderItem: profile.borderItem,
         size: 44,
       ),
-      title: Text(
-        profile.displayName,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontWeight: FontWeight.w600, color: p.text),
+      title: Row(
+        children: [
+          Flexible(
+            child: Text(
+              profile.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontWeight: FontWeight.w600, color: p.text),
+            ),
+          ),
+          if (state == FriendState.friends) _ChatButton(person: person),
+        ],
       ),
       subtitle: Text(
         '@${profile.nickname}',

@@ -9,6 +9,7 @@ import '../data/profile_repository.dart';
 import '../data/supabase_game_repository.dart';
 import '../data/supabase_profile_repository.dart';
 import '../state/auth_store.dart';
+import '../state/chat_store.dart';
 import '../state/friends_store.dart';
 import '../state/game_store.dart';
 import '../state/notifications_store.dart';
@@ -37,6 +38,7 @@ class _AuthGateState extends State<AuthGate> {
     final friends = context.read<FriendsStore>();
     final points = context.read<PointsStore>();
     final notifications = context.read<NotificationsStore>();
+    final chat = context.read<ChatStore>();
     final userId = auth.user?.id ?? 'local';
     if (_loadedFor == userId || _preparing) return;
 
@@ -67,6 +69,8 @@ class _AuthGateState extends State<AuthGate> {
         // Sininho em tempo real; pedido novo também atualiza os amigos.
         notifications.onIncoming = friends.refresh;
         notifications.start();
+        // Mensagens dos amigos em tempo real (aviso na tela inicial).
+        chat.start();
       }
       // Cada conta tem a sua lista de jogos, na nuvem com cópia no
       // aparelho (modo local: só a lista antiga do aparelho).
@@ -97,6 +101,7 @@ class _AuthGateState extends State<AuthGate> {
           context.read<FriendsStore>().reset();
           context.read<PointsStore>().reset();
           context.read<NotificationsStore>().reset();
+          context.read<ChatStore>().reset();
         });
       }
       return const LoginScreen();
